@@ -26,7 +26,7 @@ Deploy command: npx wrangler deploy.
 Edit public/config.js and set window.GM_API_BASE to your deployed Django
 API URL (the Vercel deployment), for example:
 
-    window.GM_API_BASE = "https://globalmatch-api.vercel.app";
+    window.GM_API_BASE = "https://globalmatchback.vercel.app";
 
 Commit and redeploy. Also make sure the backend CORS_ALLOWED_ORIGINS
 includes this frontend origin (your *.workers.dev domain or custom domain).

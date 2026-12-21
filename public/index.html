@@ -26,6 +26,10 @@
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); text-align:left; }
   * { box-sizing:border-box; }
   [hidden] { display: none !important; }
+  html.gm-has-session [data-goto="register"],
+  html.gm-has-session [data-goto="login"],
+  html.gm-has-session [data-goto="forgot"],
+  html.gm-has-session [data-goto="reset"] { display:none !important; }
   button { font-family:inherit; }
   .topbar { position:sticky; top:0; z-index:60; background:transparent; border-bottom:0; box-shadow:none; }
   body:not(:has(#page-landing:not([hidden]))) .topbar { background:color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter:blur(10px) saturate(1.3); backdrop-filter:blur(10px) saturate(1.3); border-bottom:1px solid var(--line); }
@@ -408,7 +412,7 @@
   .footer-logo span { color:#ffc61a; }
   .app-footer { width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); margin-top:40px; padding:40px 16px 30px; background:linear-gradient(90deg,#ff7a18 0%,#e91e63 100%); min-height:0; scroll-snap-align:none; }
   body:has(#page-landing:not([hidden])) .app-footer { margin-top:0; padding:18px 0 22px; min-height:calc(100vh - var(--chrome-h)); min-height:calc(100svh - var(--chrome-h)); scroll-snap-align:start; scroll-margin-top:var(--topbar-h); }
-  /* Dummy newsletter (functional later with backend) */
+  /* Newsletter form is wired to the backend API below. */
   
   
   .newsletter { width:min(560px,calc(100% - 32px)); display:flex; flex-direction:column; align-items:center; gap:12px; }
@@ -848,6 +852,9 @@
     try { saved = localStorage.getItem("gm-theme"); } catch(e) {}
     var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (dark) document.documentElement.classList.add("dark");
+    try {
+      if (localStorage.getItem("gm_token")) document.documentElement.classList.add("gm-has-session");
+    } catch(e) {}
   })();
 </script>
 
@@ -871,7 +878,7 @@
 </div>
 
 <nav class="breadcrumbs" id="crumbsEl" aria-label="Breadcrumb">
-  <a href="#home" data-goto="landing">Home</a>
+  <a href="#home" id="crumbsHomeLink" data-goto="landing">Home</a>
   <span class="crumbs-sep" aria-hidden="true">›</span>
   <a href="#admin" data-goto="admin" id="crumbsMidLink" hidden>Admin</a>
   <span class="crumbs-sep" id="crumbsMidSep" aria-hidden="true" hidden>›</span>
@@ -914,11 +921,12 @@
         <div class="hero-btns">
           <button type="button" class="btn-hero-white" data-goto="register" data-i18n="btnCreateProfile">Create profile</button>
           <a class="btn-hero-yellow hero-login-btn" href="#login" data-goto="login" data-i18n="btnLogin">Log in</a>
+          <button type="button" class="btn-hero-yellow" id="heroDashboardBtn" data-goto="dashboard" hidden>View dashboard</button>
         </div>
         <div class="hero-stats">
-          <div class="hstat"><div class="hstat-num" id="statCountriesEl">250+</div><div class="hstat-label">Countries</div></div>
-          <div class="hstat"><div class="hstat-num" id="statLangsEl">49</div><div class="hstat-label">Languages</div></div>
-          <div class="hstat"><div class="hstat-num">1</div><div class="hstat-label">Payments worldwide</div></div>
+          <div class="hstat"><div class="hstat-num" id="statCountriesEl">250+</div><div class="hstat-label">Countries selectable</div></div>
+          <div class="hstat"><div class="hstat-num" id="statLangsEl">49</div><div class="hstat-label">Languages selectable</div></div>
+          <div class="hstat"><div class="hstat-num">Local</div><div class="hstat-label">prices worldwide</div></div>
           <div class="hstat"><div class="hstat-num" style="font-size:clamp(22px,5.5vw,38px)">Adults</div><div class="hstat-label">only</div></div>
         </div>
       </div>
@@ -926,9 +934,10 @@
     </div>
     <div class="screen screen-gallery reveal">
       <div class="screen-inner">
-        <h2 class="feat-headline" style="font-size:clamp(24px,4.6vw,34px);margin-bottom:14px;">Real people from every country &amp; culture</h2>
+        <h2 class="feat-headline" style="font-size:clamp(24px,4.6vw,34px);margin-bottom:14px;">Meet people from around the world</h2>
         <div class="marquee"><div class="marquee-track mq-left"><div class="mq-group"><div class="brand-tile mq-tile"><img src="images/brand-women-1.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-women-2.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-women-3.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-women-4.webp" alt="" loading="lazy"></div></div><div class="mq-group"><div class="brand-tile mq-tile"><img src="images/brand-women-1.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-women-2.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-women-3.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-women-4.webp" alt="" loading="lazy"></div></div></div></div>
       <div class="marquee" style="margin-top:12px;"><div class="marquee-track mq-right"><div class="mq-group"><div class="brand-tile mq-tile"><img src="images/brand-men-1.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-men-2.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-men-3.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-men-4.webp" alt="" loading="lazy"></div></div><div class="mq-group"><div class="brand-tile mq-tile"><img src="images/brand-men-1.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-men-2.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-men-3.webp" alt="" loading="lazy"></div><div class="brand-tile mq-tile"><img src="images/brand-men-4.webp" alt="" loading="lazy"></div></div></div></div>
+      <p class="muted" style="text-align:center;margin-top:12px;">AI-generated branding images — not member profiles. Real profiles are shown only to registered, active members.</p>
       <div style="text-align:center;margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button type="button" class="btn" data-goto="register" data-i18n="btnWomen" style="background:transparent;color:#fff;border:2px solid #fff;">Sign up</button>
       </div>
@@ -940,11 +949,11 @@
           <img src="images/iphone-frame.png" alt="">
           <div class="iphone-screen live-ui">
             <div class="live-appbar" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg></span><span class="on"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a1 1 0 011 1v11a1 1 0 01-1 1H9l-5 4.5V4a1 1 0 011-1z"/></svg></span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg></span><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></span></div>
-            <div class="live-headbar">People waiting for you</div>
+            <div class="live-headbar">Preview the discovery feed</div>
             <div class="live-grid live-viewport" id="liveViewportEl"><div class="live-col"><div class="live-col-track" id="liveTrack1"><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-women-1.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/face-6.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-men-1.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/face-3.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-women-1.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/face-6.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-men-1.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/face-3.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button></div></div><div class="live-col"><div class="live-col-track" id="liveTrack2"><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-men-3.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-women-4.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/face-1.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-women-2.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-men-3.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-women-4.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/face-1.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button><button type="button" class="live-tile" aria-label="Like this person"><img src="images/brand-women-2.webp" alt=""><span class="sample-tag">Sample</span><span class="live-watch"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Like</span></button></div></div></div>
         </div></div>
-        <h2 class="live-headline">See real people waiting to meet you</h2>
-        <p class="live-text">Browse women and men from every country. Like who you like &mdash; when it&rsquo;s mutual, your chat opens.</p>
+        <h2 class="live-headline">Preview how discovery works</h2>
+        <p class="live-text">Browse sample profiles from around the world. Likes and matches work once you join.</p>
       </div>
     </div>
     <div class="screen screen-orange screen-swipe reveal">
@@ -1016,8 +1025,8 @@
           </div>
         </div>
         <h2 class="feat-headline">Know their interests when you match</h2>
-        <p class="feat-text">Pick hashtags that represent you and your next match. Looking for a #pet-lover who's a #dog-parent? We'll make it a match!</p>
-        <div class="how-steps">Sign up<span class="arr">→</span>Find matches<span class="arr">→</span>Start chatting</div>
+        <p class="feat-text">Pick hashtags that represent you and discover people who share your interests.</p>
+        <div class="how-steps">Create a profile<span class="arr">→</span>Discover<span class="arr">→</span>Match &amp; chat</div>
       </div>
     </div>
     <div class="screen screen-packages reveal">
@@ -1025,8 +1034,7 @@
 <div class="card">
         <h3 style="margin:0 0 10px;">Packages in <span id="heroCountryNameEl">your country</span></h3>
         <div id="heroPkgListEl" class="pkg-grid" style="grid-template-columns:1fr 1fr;"></div>
-        <p class="muted" style="margin-top:10px;">One worldwide payment method for everyone — your local price is converted and settled in USD. See our <a href="#refund" data-goto="refund">Refund Policy</a>.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;" aria-label="Payment methods"><span class="pay-pill">VISA</span><span class="pay-pill">Mastercard</span><span class="pay-pill">Google Pay</span></div>
+        <p class="muted" style="margin-top:10px;">Prices are shown for preview. Card checkout is simulated and nothing is charged. See our <a href="#refund" data-goto="refund">Refund Policy</a>.</p>
       </div>
       </div>
     </div>
@@ -1077,11 +1085,11 @@
     <div class="screen screen-reviews reveal">
       <div class="screen-inner">
         <div class="reviews-inner">
-          <h2 class="rev-head">Safe, honest matchmaking — built on trust</h2>
+          <h2 class="rev-head">Safety features built into GlobalMatch</h2>
           <div class="rev-card" style="text-align:left;">
             <div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;">
               <span style="font-size:26px;line-height:1.2;">🛡️</span>
-              <div><strong style="font-size:18px;">Real profiles only</strong><div class="muted" style="margin-top:2px;">Member photos on this page are samples. Inside, you only see real registered members — report or block anyone in one tap.</div></div>
+              <div><strong style="font-size:18px;">Report or block anytime</strong><div class="muted" style="margin-top:2px;">If a profile looks fake or someone makes you uncomfortable, report or block them in one tap. Please read our Safety Tips before meeting anyone.</div></div>
             </div>
             <div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);">
               <span style="font-size:26px;line-height:1.2;">🔒</span>
@@ -1106,7 +1114,7 @@
     <h1>About GlobalMatch</h1>
     <p>GlobalMatch is a worldwide matchmaking website for adults who want to meet people from other countries and cultures. Members join from all over the world, and you can discover profiles near you or anywhere in the world.</p>
     <p>Every member builds a profile with photos, hashtags and My Info, then likes the people they are interested in.</p>
-    <p>Men choose a 30-day package (Starter, Standard, Premium or Elite) with a set number of likes and messages. Package prices are shown in your local currency and paid by card through one worldwide payment method.</p>
+    <p>Men can choose a 30-day package with a set number of likes and messages. Prices are shown in your local currency; card checkout is simulated in this preview and no payment is taken.</p>
     <p>You like the profiles you are interested in. When two people like each other, it is a match and messaging opens. Hashtags, My Info and #Matchmaking Play games help you learn more about a person before you match.</p>
     <p>GlobalMatch is available in many countries and languages. Meeting people online also has risks, so please read our Safety Tips before arranging to meet in person.</p>
   </section>
@@ -1134,8 +1142,8 @@
       <li>Account information: your name, email address and password (stored hashed, never in plain text).</li>
       <li>Profile information: photos, your My Info answers, hashtags, country and language.</li>
       <li>Activity: likes, passes, matches, messages, and reports or blocks.</li>
-      <li>Location: your country, worked out from your browser or device location if you allow it. You can also choose your country yourself.</li>
-      <li>Payment information: when you buy a package, payment is processed by our payment gateway. We store your package, amount paid, currency and transaction status — not your full card number.</li>
+      <li>Location: your country, worked out from your browser or device location if you allow it. If you allow location detection, your coordinates are sent to BigDataCloud (OpenStreetMap as fallback) only to work out your country, language and currency. You can also choose your country yourself.</li>
+      <li>Payment information: card checkout is simulated in this preview, so no card details are sent to a provider and no payment is taken. If live payments are enabled later, this policy will be updated before any charge is made.</li>
     </ul>
     <h2>2. How we use your information</h2>
     <ul>
@@ -1148,13 +1156,13 @@
     <ul>
       <li>Your profile (photos, My Info, hashtags, country) is visible to other members, as described in the app.</li>
       <li>Your messages are visible only to you and the person you matched with.</li>
-      <li>We share data with service providers that help us run GlobalMatch (for example the payment gateway and hosting providers), only as needed to provide the service.</li>
+      <li>We share data with service providers that help us run GlobalMatch (hosting and location providers), only as needed to provide the service.</li>
       <li>We do not sell your personal data.</li>
     </ul>
     <h2>4. Cookies and local storage</h2>
-    <p>We use cookies and browser storage to remember your login, language, country and display settings. You can clear them in your browser at any time, although some features may then need to be set up again.</p>
+    <p>We use browser local storage to remember your login, language, country and display settings. You can clear it in your browser at any time, although some features may then need to be set up again.</p>
     <h2>5. Your choices and rights</h2>
-    <p>You can access, correct or export your personal data, and you can delete your account at any time from your profile settings or by contacting us. You can also turn off location permission in your browser or device settings.</p>
+    <p>You can access and correct your personal data, and you can delete your account at any time from your profile settings or by contacting us. You can also turn off location permission in your browser or device settings.</p>
     <h2>6. Security and retention</h2>
     <p>We protect accounts with hashed passwords and restricted access to personal data. We keep your data while your account is active, and delete or anonymise it afterwards except where the law requires us to keep it longer (for example payment records).</p>
     <h2>7. Changes to this policy</h2>
@@ -1187,7 +1195,7 @@
       <li>You can only message members you have matched with.</li>
     </ul>
     <h2>4. Payments</h2>
-    <p>Package prices are shown in your local currency and paid by card through our worldwide payment gateway, which settles in US dollars. Refunds are covered by our Refund Policy.</p>
+    <p>Package prices are shown in your local currency. Card checkout is simulated in this preview, so no payment is taken. Live payment and refund terms will be published here before payments are enabled. See our Refund Policy.</p>
     <h2>5. Behaviour rules</h2>
     <ul>
       <li>Be respectful. No harassment, threats, hate speech or sexual content involving anyone who is not an adult — ever.</li>
@@ -1196,7 +1204,7 @@
       <li>Use the Report and Block buttons if someone breaks these rules or makes you uncomfortable.</li>
     </ul>
     <h2>6. Your content</h2>
-    <p>You keep ownership of the photos and text you post. You give GlobalMatch permission to display them in the app so other members can see your profile, and to store backups of them while your account is active.</p>
+    <p>You keep ownership of the photos and text you post. You give GlobalMatch permission to display them in the app so other members can see your profile while your account is active.</p>
     <h2>7. Moderation and suspension</h2>
     <p>We may remove content or suspend or delete accounts that break these Terms, without refund where the rules were broken. We may also change or stop features at any time.</p>
     <h2>8. Safety and liability</h2>
@@ -1208,24 +1216,11 @@
   <section id="page-refund" hidden>
     <h1>Refund Policy</h1>
     <p>Last updated: 20 December 2026</p>
-    <p>GlobalMatch sells 30-day packages for men. Women use GlobalMatch free forever, so there is nothing to refund on a free account.</p>
-    <h2>When a full refund applies</h2>
-    <ul>
-      <li>Your card was charged but your package was not activated because of a technical error.</li>
-      <li>You were charged twice for the same purchase — the duplicate charge is refunded in full.</li>
-      <li>Your package was activated but you have not used any likes or messages, and you ask within 14 days of purchase.</li>
-      <li>A refund is required by the consumer laws of your country.</li>
-    </ul>
-    <h2>When a refund does not apply</h2>
-    <ul>
-      <li>Your package was activated and you have used likes or messages. Packages are a digital service that is consumed as you use it.</li>
-      <li>Your 30 days have expired, or you simply did not use your remaining likes or messages. Unused quota does not roll over or convert to cash.</li>
-      <li>Your account was suspended for breaking our Terms of Use.</li>
-    </ul>
-    <h2>How to request a refund</h2>
-    <p>Email <a href="mailto:support@globalmatch.com">support@globalmatch.com</a> from the email address on your account, with the date of the purchase. Please do not send your full card number.</p>
-    <p>Approved refunds are returned to your original payment method. Depending on your bank, this usually takes 5–10 business days after we process it.</p>
-    <p>If you think a charge is wrong, contact us first before disputing it with your bank — we can usually fix valid refund requests faster.</p>
+    <p>GlobalMatch is currently a preview. Men can try a 30-day package, but card checkout is simulated and no payment is taken. Women use GlobalMatch free forever, so there is nothing to refund on a free account.</p>
+    <h2>Live payments</h2>
+    <p>Real card payments are not enabled yet. Before live payments are introduced, final refund terms — including eligibility, time limits and how refunds are returned — will be published here.</p>
+    <h2>Questions</h2>
+    <p>If you see a package recorded in your account that looks wrong, email <a href="mailto:support@globalmatch.com">support@globalmatch.com</a> from the email address on your account with the date of the purchase. Please do not send your full card number.</p>
   </section>
 
   <section id="page-safety" hidden>
@@ -1261,7 +1256,7 @@
     <p>Yes. Women join and use GlobalMatch free forever — unlimited likes and messages, and no card is required.</p>
 
     <h2>What do men pay for?</h2>
-    <p>Men choose a 30-day package (Starter, Standard, Premium or Elite) with a set number of likes and messages. Prices are shown in your local currency and paid by card through one worldwide payment method. See our Pricing page for your country.</p>
+    <p>Men can choose a 30-day package with a set number of likes and messages. Prices are shown in your local currency; checkout is simulated in this preview and nothing is charged. See the pricing section on the homepage.</p>
 
     <h2>How do likes and matches work?</h2>
     <p>Liking a profile sends that person your like — for men, each like uses 1 like from your package. When two people like each other, it is a match and messaging opens. You can only message members you have matched with.</p>
@@ -1279,10 +1274,10 @@
     <p>Report any profile that looks fake, or any member who asks for money or makes you uncomfortable, using the Report button — we investigate reports and remove profiles that break our rules. Please also read our Safety Tips.</p>
 
     <h2>How do refunds work?</h2>
-    <p>Duplicate charges and charges where a package was not activated are refunded in full, and activated-but-unused packages can be refunded within 14 days. Full details are in our <a href="#refund" data-goto="refund">Refund Policy</a>.</p>
+    <p>Card checkout is simulated and no payment is taken in this preview. Final refund terms will be published when live payments are enabled. See our <a href="#refund" data-goto="refund">Refund Policy</a>.</p>
 
     <h2>How do I delete my account?</h2>
-    <p>You can delete your account at any time from your profile settings, or email us at <a href="mailto:support@globalmatch.com">support@globalmatch.com</a> and we will delete it for you. Deleting your account does not automatically refund a paid package — see the Refund Policy.</p>
+    <p>You can delete your account at any time from your profile settings, or email us at <a href="mailto:support@globalmatch.com">support@globalmatch.com</a> and we will delete it for you.</p>
 
     <h2>Is GlobalMatch only for adults?</h2>
     <p>Yes. GlobalMatch is strictly for adults.</p>
@@ -1293,7 +1288,7 @@
   <!-- PRICING (logged out only) -->
   <section id="page-pricing" hidden>
     <h2 style="margin:4px 0 4px;" data-i18n="pricingTitle">Pricing by country — one payment method, local prices</h2>
-    <p class="muted">Everyone pays by card one way. We display your package price in your country's currency: pounds in the UK, US dollars in the USA, Canadian dollars in Canada, euros in the Eurozone, Australian dollars, rupees, dirhams and more. The gateway settles in USD.</p>
+    <p class="muted">We display preview package prices in your country's currency: pounds in the UK, US dollars in the USA, Canadian dollars in Canada, euros in the Eurozone, Australian dollars, rupees, dirhams and more. Checkout is simulated and nothing is charged.</p>
     <p class="muted" style="margin:2px 0 10px;">Location detection sends your device coordinates to BigDataCloud (OpenStreetMap as fallback) only to work out your country, language and currency.</p>
     <div class="card" style="margin-bottom:14px;">
       <label class="label" for="pricingCountrySelect">Show prices for</label>
@@ -1314,7 +1309,7 @@
       <div id="regErrorEl" class="error-text"></div>
       <form id="registerFormEl">
         <label class="label" for="regNameInput">Your name</label>
-        <input id="regNameInput" class="input" maxlength="40" placeholder="e.g. Sarah" required>
+        <input id="regNameInput" class="input" maxlength="40" placeholder="Your name" required>
         <label class="label" for="regEmailInput">Email</label>
         <input id="regEmailInput" class="input" type="email" autocomplete="email" required>
         <label class="label" for="regPassInput">Password (6+ characters)</label>
@@ -1327,7 +1322,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
             <label class="label" for="regAgeInput">Age</label>
-            <input id="regAgeInput" class="input" type="number" min="18" max="99" value="27" required>
+            <input id="regAgeInput" class="input" type="number" min="18" max="99" placeholder="18+" required>
           </div>
           <div>
             <label class="label" for="regCountrySelect">Country</label>
@@ -1383,10 +1378,10 @@
         </form>
       </div>
       <div id="forgotSentEl" hidden>
-        <p style="margin:4px 0;"><strong>Reset link sent ✓ (demo)</strong></p>
-        <p class="muted" id="forgotSentTextEl">In the full app this email arrives within a few minutes. In this demo preview, open the reset form to see the next step:</p>
+        <p style="margin:4px 0;"><strong>Check your email</strong></p>
+        <p class="muted" id="forgotSentTextEl">If an account exists for that email, a reset code has been created. It expires in 15 minutes.</p>
         <p id="forgotCodeEl" hidden style="font-weight:500;"></p>
-        <button type="button" class="btn btn-primary" data-goto="reset" style="width:100%;margin-top:8px;">Open the demo reset form</button>
+        <button type="button" class="btn btn-primary" data-goto="reset" style="width:100%;margin-top:8px;">Continue to reset password</button>
       </div>
       <p class="muted" style="margin-top:12px;"><a class="acct-link" data-goto="login">← Back to log in</a></p>
     </div>
@@ -1412,8 +1407,8 @@
         </form>
       </div>
       <div id="resetDoneEl" hidden>
-        <p style="margin:4px 0;"><strong>Password updated ✓ (demo)</strong></p>
-        <p class="muted">You can now log in with your new password. In the full app this only works from the emailed reset link.</p>
+        <p style="margin:4px 0;"><strong>Password updated</strong></p>
+        <p class="muted">You can now log in with your new password.</p>
         <button type="button" class="btn btn-primary" data-goto="login" style="width:100%;margin-top:8px;">Log in now</button>
       </div>
       <p class="muted" style="margin-top:12px;"><a class="acct-link" data-goto="login">← Back to log in</a></p>
@@ -1433,7 +1428,7 @@
       <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="sameCountryInput"> My country only</label>
       <div style="min-width:190px;flex:1;">
         <label class="label" for="searchInput" style="margin-top:0;">Search name or city</label>
-        <input id="searchInput" class="input" placeholder="e.g. Emma or London">
+        <input id="searchInput" class="input" placeholder="Search by name">
       </div>
       <div style="min-width:130px;flex:1;">
         <label class="label" for="filterAgeMin" style="margin-top:0;">Age from</label>
@@ -1508,7 +1503,7 @@
       <div id="profileOkEl" style="color:var(--free-ink);font-weight:500;"></div>
       <label class="label">My photos</label>
       <div class="photo-slots" id="photoSlotsEl"></div>
-      <p class="muted">Other members see these photos on your profile. Tap an empty slot to add a photo; tap a photo to remove it. Photos are uploaded to Perchance's file host.</p>
+      <p class="muted">Other members see these photos on your profile. Tap an empty slot to add a photo; tap a photo to remove it. Photos are saved with your profile.</p>
       <label class="label" for="editNameInput">Name</label>
       <input id="editNameInput" class="input" maxlength="40">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -1626,7 +1621,7 @@
       </div>
       <div class="card" style="margin-top:12px;" id="devCardEl" hidden>
         <h3 style="margin:0 0 6px;">Developer tools</h3>
-        <p class="muted">Visible only to the generator owner (verified by the server). Promote your own account to admin, or reset all app data.</p>
+        <p class="muted">Visible only to staff tools confirmed by the server. Promote your own account to admin, or reset all app data.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost btn-small" id="devPromoteBtn">Promote my account to admin</button>
           <button type="button" class="btn btn-ghost btn-small" id="devWipeBtn">Reset all data</button>
@@ -1638,17 +1633,17 @@
   <!-- ADMIN DASHBOARD (admin role only) -->
   <section id="page-admin" hidden>
     <h2 style="margin:4px 0 4px;">Admin Dashboard</h2>
-    <p class="muted">Management only. Admin accounts have <strong>no package, no likes, no matches and no member profile</strong> — this area is for running GlobalMatch: disputes &amp; feedback, payments and user accounts. In the real app this is Django Admin, grouped the same way.</p>
+    <p class="muted">Management only. Admin accounts have <strong>no package, no likes, no matches and no member profile</strong> — this area is for running GlobalMatch: disputes &amp; feedback, payments and user accounts.</p>
     <div class="card" style="margin:12px 0;border-color:var(--accent);">
       <strong>🛠️ Signed in as staff.</strong> <span class="muted">Member features (Discover, Liked You, Matches &amp; Messages, My Package, My Profile) are never shown to admin accounts. Use the sections below to manage the site.</span>
     </div>
     <div class="stat-grid" style="margin:12px 0;">
-      <div class="card"><div class="stat-num" id="adminStatTotalEl">1,284</div><div class="muted">Total accounts</div></div>
-      <div class="card"><div class="stat-num" id="adminStatWomenEl">642</div><div class="muted">Women (free)</div></div>
-      <div class="card"><div class="stat-num" id="adminStatMenEl">388</div><div class="muted">Paying men</div></div>
-      <div class="card"><div class="stat-num" id="adminStatRevenueEl">$18,240</div><div class="muted">Revenue this month (USD settled)</div></div>
-      <div class="card"><div class="stat-num" id="adminOpenCountEl">4</div><div class="muted">Open disputes &amp; feedback</div></div>
-      <div class="card"><div class="stat-num" id="adminStatExpiringEl">27</div><div class="muted">Packages expiring soon</div></div>
+      <div class="card"><div class="stat-num" id="adminStatTotalEl">—</div><div class="muted">Total accounts</div></div>
+      <div class="card"><div class="stat-num" id="adminStatWomenEl">—</div><div class="muted">Women (free)</div></div>
+      <div class="card"><div class="stat-num" id="adminStatMenEl">—</div><div class="muted">Paying men</div></div>
+      <div class="card"><div class="stat-num" id="adminStatRevenueEl">—</div><div class="muted">Revenue this month (demo)</div></div>
+      <div class="card"><div class="stat-num" id="adminOpenCountEl">—</div><div class="muted">Open disputes &amp; feedback</div></div>
+      <div class="card"><div class="stat-num" id="adminStatExpiringEl">—</div><div class="muted">Packages expiring soon</div></div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -1658,7 +1653,7 @@
       </div>
       <div class="card">
         <h3 style="margin:0 0 6px;">💳 Payments</h3>
-        <p class="muted">Every package payment in local currency, settled in USD. Check, complete or refund charges.</p>
+        <p class="muted">Demo checkout records in local currency. Check, complete or refund records.</p>
         <button type="button" class="btn btn-primary btn-small" data-goto="admin_payments" style="margin-top:8px;">View payments</button>
       </div>
       <div class="card">
@@ -1677,7 +1672,7 @@
   <!-- ADMIN PAYMENTS (admin only) -->
   <section id="page-admin_payments" hidden>
     <h2 style="margin:4px 0 4px;">Payments</h2>
-    <p class="muted">All men's package payments. Prices are shown in each member's local currency and settled in USD by the one worldwide card gateway. Demo checkout payments are recorded here; refunds cancel the member's package immediately.</p>
+    <p class="muted">Demo package checkouts are recorded here. Prices are shown in each member's local currency; refunds cancel the member's package immediately.</p>
     <div class="card" style="margin-top:12px;">
       <div style="overflow-x:auto;">
         <table class="tbl">
@@ -1697,7 +1692,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px;">
         <div style="min-width:210px;flex:1;">
           <label class="label" for="adminUserSearch" style="margin-top:0;">Search name or email</label>
-          <input id="adminUserSearch" class="input" placeholder="e.g. Priya or james@">
+          <input id="adminUserSearch" class="input" placeholder="Name or email">
         </div>
         <div style="min-width:170px;">
           <label class="label" for="adminUserStatus" style="margin-top:0;">Status</label>
@@ -1728,7 +1723,7 @@
   <!-- ADMIN PACKAGES & PRICING (admin only) -->
   <section id="page-admin_pricing" hidden>
     <h2 style="margin:4px 0 4px;">Packages &amp; Pricing</h2>
-    <p class="muted">Manage what men pay and what they get. The USD price below is the base price every country's local price is built from; the gateway settles in USD. Women stay Free Forever and are never charged. Saving updates prices for everyone.</p>
+    <p class="muted">Manage preview prices and what men get. The USD price below is the base price every country's local price is built from. Women stay Free Forever and are never charged. Saving updates prices for everyone.</p>
     <div class="card" style="margin-top:12px;">
       <div style="overflow-x:auto;">
         <table class="tbl">
@@ -1758,11 +1753,11 @@
             <p class="newsletter-label">Newsletter subscription</p>
             <form class="newsletter-form" id="newsletterForm" novalidate>
               <input type="email" id="newsletterEmail" placeholder="Your email address" aria-label="Email address" autocomplete="email">
-              <button type="submit">Sign up</button>
+              <button type="submit">Subscribe</button>
             </form>
             <p class="newsletter-note">New posts by email — no spam, unsubscribe anytime.</p>
                       </div>
-        <div class="footer-socials">
+        <div class="footer-socials" hidden>
             <a class="soc-btn" href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="GlobalMatch on Facebook"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M14 22v-8.2h2.8l.4-3.2H14V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.1c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.4H7.9v3.2h2.8V22H14z"/></svg></a>
             <a class="soc-btn" href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="GlobalMatch on Instagram"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></a>
             <a class="soc-btn" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="GlobalMatch on YouTube"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.3v5.4l4.8-2.7z" fill="#fff" stroke="none"/></svg></a>
@@ -1925,18 +1920,26 @@
 
 
   var ROLES = {
-    anonymous:{label:"Logged out", name:"Guest", home:"landing", isMale:false, isFemale:false, canSeeLikers:false, packageCode:null},
-    female:{label:"Female · Free Forever", name:"Sarah", home:"dashboard", isMale:false, isFemale:true, canSeeLikers:true, packageCode:"free_female"},
-    male_pending:{label:"Male · Payment pending", name:"Alex", home:"package", isMale:true, isFemale:false, canSeeLikers:false, packageCode:null},
-    male_starter:{label:"Male · Starter", name:"Alex", home:"dashboard", isMale:true, isFemale:false, canSeeLikers:false, packageCode:"bronze"},
-    male_premium:{label:"Male · Premium", name:"Alex", home:"dashboard", isMale:true, isFemale:false, canSeeLikers:true, packageCode:"gold"},
-    admin:{label:"Admin", name:"Admin", home:"admin", isMale:false, isFemale:false, canSeeLikers:false, packageCode:null, isAdmin:true}
+    anonymous:{label:"Logged out", home:"landing", isMale:false, isFemale:false, canSeeLikers:false, packageCode:null},
+    female:{label:"Female · Free Forever", home:"dashboard", isMale:false, isFemale:true, canSeeLikers:true, packageCode:"free_female"},
+    male_pending:{label:"Male · Payment pending", home:"package", isMale:true, isFemale:false, canSeeLikers:false, packageCode:null},
+    male_starter:{label:"Male · Starter", home:"dashboard", isMale:true, isFemale:false, canSeeLikers:false, packageCode:"bronze"},
+    male_premium:{label:"Male · Premium", home:"dashboard", isMale:true, isFemale:false, canSeeLikers:true, packageCode:"gold"},
+    admin:{label:"Admin", home:"admin", isMale:false, isFemale:false, canSeeLikers:false, packageCode:null, isAdmin:true}
   };
   var PAGE_ICONS = {landing:"🏠",pricing:"💱",login:"🔑",register:"✨",discover:"🧭",liked:"❤️",matches:"💬",dashboard:"📊",notifications:"🔔",settings:"⚙️",package:"📦",profile:"👤",admin:"🛠️",admin_payments:"💳",admin_users:"👥",admin_disputes:"⚖️",admin_pricing:"🏷️"};
   var PAGE_LABELS = {landing:"Home",pricing:"Pricing",login:"Log in",register:"Register",forgot:"Forgot password",reset:"Reset password",dashboard:"Dashboard",notifications:"Notifications",settings:"Settings",discover:"Discover",liked:"Liked You",matches:"Matches & Messages",package:"My Package",profile:"My Profile",admin:"Dashboard",admin_payments:"Payments",admin_users:"User Accounts",admin_disputes:"Disputes & Feedback",admin_pricing:"Packages & Pricing"};
   function renderCrumbs(page){
     var cur = $("crumbsCurEl"), mid = $("crumbsMidLink"), midSep = $("crumbsMidSep");
     if (!cur) return;
+    var home = $("crumbsHomeLink");
+    if (home) {
+      var guest = typeof role === "undefined" || role === "anonymous";
+      var homePage = guest ? "landing" : roleHome(role);
+      home.setAttribute("data-goto", homePage);
+      home.setAttribute("href", "#" + homePage);
+      home.textContent = guest ? "Home" : (PAGE_LABELS[homePage] || "Dashboard");
+    }
     var isAdminSub = page.indexOf("admin_") === 0;
     if (mid) mid.hidden = !isAdminSub;
     if (midSep) midSep.hidden = !isAdminSub;
@@ -2210,7 +2213,7 @@
       var p = PACKAGES[id], pr = priceFor(id, pricingCountry);
       return "<tr><td><strong>" + esc(p.name) + "</strong></td><td><strong>" + esc(money(pr.bucket, pr.amount)) + "</strong> " + esc(pr.bucket) + "</td><td>" + esc(money("USD", pr.usd)) + "</td><td>" + (p.likes>=9999?"Unlimited":p.likes) + "</td><td>" + (p.messages>=9999?"Unlimited":p.messages) + "</td><td>30 days</td></tr>";
     }).join("");
-    wrap.innerHTML = "<p style='margin:0 0 8px;'><strong>" + esc(flagEmoji(pricingCountry) + " " + countryName(pricingCountry)) + "</strong> — display currency <strong>" + esc(bucket) + "</strong>. One card payment method; gateway settles in USD.</p>" +
+    wrap.innerHTML = "<p style='margin:0 0 8px;'><strong>" + esc(flagEmoji(pricingCountry) + " " + countryName(pricingCountry)) + "</strong> - display currency <strong>" + esc(bucket) + "</strong>. Prices are shown for preview; nothing is charged.</p>" +
       "<div style='overflow-x:auto;'><table class='tbl'><tr><th>Package (men)</th><th>Your price</th><th>USD settled</th><th>Likes</th><th>Messages</th><th>Period</th></tr>" + rows +
       "<tr><td><strong>Women — Free Forever</strong></td><td><strong>0</strong></td><td>—</td><td>Unlimited</td><td>Unlimited</td><td>Forever</td></tr></table></div>";
     var examples = ["GB","US","CA","DE","IE","AU","NZ","IN","PK","AE","SA","JP","BR","ZA"];
@@ -2222,6 +2225,15 @@
   }
   function renderNav(){
     var pages = navPagesFor(role);
+    var loggedIn = role !== "anonymous" || !!SESS.token;
+    document.documentElement.classList.toggle("gm-has-session", loggedIn);
+    var heroDashBtn = $("heroDashboardBtn");
+    if (heroDashBtn) {
+      heroDashBtn.hidden = !loggedIn;
+      var target = role === "anonymous" ? "dashboard" : roleHome(role);
+      heroDashBtn.setAttribute("data-goto", target);
+      heroDashBtn.textContent = target === "admin" ? "Open admin dashboard" : (target === "package" ? "Choose your package" : "View dashboard");
+    }
     var top = $("topNavEl");
     if (top) top.innerHTML = "";
     var panel = $("menuPanelEl");
@@ -2231,13 +2243,12 @@
         if (p === "notifications") { var un = unreadNotifCount(); if (un > 0) label += " (" + un + ")"; }
         return '<button type="button" class="menu-item' + (currentPage===p ? " active" : "") + '" data-goto="' + p + '">' + esc(label) + (currentPage===p ? "<span>✓</span>" : "") + "</button>";
       }).join("") + (role !== "anonymous" ? '<button type="button" class="menu-item" id="logoutBtnTop">Log out</button>' : "");
+      var logoutBtnTop = $("logoutBtnTop");
+      if (logoutBtnTop) logoutBtnTop.addEventListener("click", function(){ logoutNow(); });
     }
-    Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(b){
-      b.addEventListener("click", function(){ showPage(b.getAttribute("data-goto")); });
-    });
-    ["logoutBtnTop"].forEach(function(id){
-      var b = $(id); if (b) b.addEventListener("click", function(){ logoutNow(); });
-    });
+    if (!window.__gmNavDelegated) {
+      window.__gmNavDelegated = true;
+    }
     $("topCountryWrapEl").style.display = "inline-flex";
     var chip = $("userChipEl");
     if (role === "anonymous") { chip.textContent = ""; }
@@ -2252,6 +2263,7 @@
   var STATIC_PAGES = ["about","contact","privacy","terms","refund","safety","faq"];
   var PRICING_PAGE_ENABLED = false; // Separate pricing page DISABLED (owner request): Pricing links scroll to the homepage pricing section instead. Set true to re-enable #page-pricing.
   var GUEST_ONLY_PAGES = ["forgot","reset"];
+  var SESSION_RESTORING = false;
   function showPage(page){
     if (page === "pricing" && !PRICING_PAGE_ENABLED) {
       showPage("landing");
@@ -2281,6 +2293,7 @@
     window.scrollTo({top:0, behavior:"smooth"});
     if (page === "forgot") { var fw = $("forgotWrapEl"), fs = $("forgotSentEl"), fe = $("forgotErrorEl"); if (fw) fw.hidden = false; if (fs) fs.hidden = true; if (fe) fe.textContent = ""; }
     if (page === "reset") { var rw = $("resetWrapEl"), rd = $("resetDoneEl"), re = $("resetErrorEl"), rem = $("resetEmailInput"); if (rw) rw.hidden = false; if (rd) rd.hidden = true; if (re) re.textContent = ""; if (rem && demoResetEmail) rem.value = demoResetEmail; }
+    if (SESSION_RESTORING) return; // cached role is only for hiding guest UI; wait for token verification before loading data
     if (page === "dashboard") { renderDashboard(); loadDiscover(); loadLikers(); loadNotifications().then(function(){ updateNotifBadge(); if (currentPage === "dashboard") renderDashboard(); }); }
     if (page === "notifications") { renderNotifications(); loadNotifications().then(function(){ renderNotifications(); updateNotifBadge(); }); }
     if (page === "settings") renderSettings();
@@ -2444,9 +2457,14 @@
     if (currentPage === "package") renderPackagePage();
   }
   function applySession(me){
+    SESSION_RESTORING = false;
     SESS.me = me;
     role = roleFromMe(me);
     userName = me.name || "Member";
+    try {
+      localStorage.setItem("gm_role", role);
+      localStorage.setItem("gm_name", userName);
+    } catch(e) {}
     if (me.country) accountCountry = me.country;
     likedNames = {}; passedNames = {}; threads = {}; openChatName = null; matchNames = [];
     S.discover = []; S.likers = []; S.matches = []; S.notifs = []; S.byName = {};
@@ -2460,16 +2478,31 @@
       renderNav();
     });
   }
-  function clearSession(){
-    SESS.token = ""; saveToken(); SESS.me = null;
-    role = "anonymous"; userName = "Guest";
+  function clearSession(keepToken){
+    var restoring = keepToken === true && !!SESS.token;
+    if (!restoring) {
+      SESS.token = ""; saveToken();
+      try { localStorage.removeItem("gm_role"); localStorage.removeItem("gm_name"); } catch(e) {}
+    }
+    SESS.me = null;
+    SESSION_RESTORING = restoring;
+    if (restoring) {
+      var cachedRole = "anonymous";
+      try { cachedRole = localStorage.getItem("gm_role") || "anonymous"; } catch(e) {}
+      role = ROLES[cachedRole] ? cachedRole : "anonymous";
+      var cachedName = "";
+      try { cachedName = localStorage.getItem("gm_name") || ""; } catch(e) {}
+      userName = cachedName || (role === "anonymous" ? "Guest" : "Member");
+    } else {
+      role = "anonymous"; userName = "Guest";
+    }
     likedNames = {}; passedNames = {}; threads = {}; openChatName = null; matchNames = [];
     S.discover = []; S.likers = []; S.matches = []; S.notifs = []; S.byName = {};
     likesLeft = 0; messagesLeft = 0;
     var cm = $("chatMainEl"); if (cm) cm.hidden = true;
     var cp = $("chatPlaceholderEl"); if (cp) cp.hidden = false;
     fillProfileForm();
-    showPage("landing");
+    showPage(restoring ? roleHome(role) : "landing");
     renderNav();
   }
   function logoutNow(){
@@ -2504,7 +2537,8 @@
     if (SESS.token) {
       rpc("resume", {}).then(function(r){
         if (r && r.me) applySession(r.me);
-      }).catch(function(){ SESS.token = ""; saveToken(); });
+        else clearSession();
+      }).catch(function(){ clearSession(); });
     }
   }
   function renderPhotoSlots(){
@@ -2847,7 +2881,7 @@
     bindCardButtons($("dashBestEl"));
     var bestNames = best.map(function(p){ return p.name; });
     var feat = featuredProfilesFor(3, bestNames);
-    $("dashFeaturedEl").innerHTML = feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") || "<p class='muted'>Featured profiles coming soon.</p>";
+    $("dashFeaturedEl").innerHTML = feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") || "<p class='muted'>No featured profiles yet. Check Discover.</p>";
     bindCardButtons($("dashFeaturedEl"));
     var nw = $("dashNotifEl");
     if (S.notifs.length) {
@@ -3060,7 +3094,7 @@
       return "<tr><td>" + esc(d) + "</td><td>" + esc(PACKAGES[pay.pkg] ? PACKAGES[pay.pkg].name : pay.pkg) + "</td><td>" + esc(money(pay.bucket, pay.local)) + "</td><td>" + esc(money("USD", pay.usd)) + "</td><td>" + esc(pay.status) + "</td></tr>";
     }).join("") || "<tr><td colspan='5' class='muted'>No purchases yet.</td></tr>";
     wrap.innerHTML = "<h2 style='margin:4px 0 10px;'>My package</h2>" +
-      "<div class='card' style='margin-bottom:14px;'><strong>Current plan: " + esc(pkg.name) + "</strong> <span class='badge'>Active · renews in 12 days</span>" +
+      "<div class='card' style='margin-bottom:14px;'><strong>Current plan: " + esc(pkg.name) + "</strong> <span class='badge'>Active</span>" +
       barHtml("Likes remaining", likesLeft, pkg.likes, isUnlimitedLikes) +
       barHtml("Messages remaining", messagesLeft, pkg.messages, isUnlimitedMsgs) +
       "<p class='muted' style='margin-top:10px;'>Account country: " + esc(flagEmoji(accountCountry) + " " + countryName(accountCountry)) + ". Prices below are shown for " + esc(countryName(pricingCountry)) + ".</p></div>" +
@@ -3091,7 +3125,7 @@
     var pr = priceFor(pkgId, country);
     $("coPkgNameEl").textContent = p.name + " package (30 days)";
     $("coLocalPriceEl").textContent = money(pr.bucket, pr.amount) + " " + pr.bucket;
-    $("coUsdPriceEl").textContent = "Settled in USD via the worldwide card gateway: " + money("USD", pr.usd) + " USD. Demo — nothing is charged.";
+    $("coUsdPriceEl").textContent = "Demo price: " + money("USD", pr.usd) + " USD. Nothing is charged.";
     $("coCountryEl").textContent = "Country: " + flagEmoji(country) + " " + countryName(country) + " · " + p.likes + " likes · " + p.messages + " messages";
     $("coErrorEl").textContent = "";
     $("checkoutModal").hidden = false;
@@ -3303,7 +3337,7 @@
     if (g === "male") renderRegPackages();
   }
   function bindEvents(){
-    // Role now comes from the logged-in account (no demo switcher).
+    // Role comes from the logged-in account.
     $("themeToggleBtn").addEventListener("click", function(){
       var dark = document.documentElement.classList.toggle("dark");
       try { localStorage.setItem("gm-theme", dark ? "dark" : "light"); } catch(e) {}
@@ -3456,10 +3490,10 @@
       if (emF.indexOf("@") < 0 || emF.indexOf(".") < 0) { $("forgotErrorEl").textContent = "Please enter the email address you registered with."; return; }
       rpc("requestReset", { email: emF }).then(function(r){
         demoResetEmail = emF;
-        $("forgotSentTextEl").textContent = "If an account exists for that email, a reset code was created. It expires in 15 minutes. Open the reset form and enter the code:";
+        $("forgotSentTextEl").textContent = "If an account exists for that email, a reset code has been created. It expires in 15 minutes. Enter it on the next screen.";
         var codeEl = $("forgotCodeEl");
         if (codeEl) {
-          if (r && r.devCode) { codeEl.textContent = "Demo reset code: " + r.devCode + " (shown here because email sending is not wired yet)"; codeEl.hidden = false; }
+          if (S.dev && r && r.devCode) { codeEl.textContent = "Preview reset code: " + r.devCode; codeEl.hidden = false; }
           else codeEl.hidden = true;
         }
         $("forgotWrapEl").hidden = true;
@@ -3565,9 +3599,6 @@
         clearSession();
         toast("All data reset. Register a fresh account to start again.");
       }).catch(function(e){ toast(e.message || "Reset failed."); });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"), function(b){
-      b.addEventListener("click", function(){ showPage(b.getAttribute("data-goto")); });
     });
   }
   function fitChrome(){
@@ -3814,7 +3845,7 @@
   }
   document.querySelectorAll(".ht-pill, .ht-pop button").forEach(function(b){ b.addEventListener("click", function(){ htToggle(b.getAttribute("data-tag"), b); }); });
   var htCta = $("htCta");
-  if (htCta) htCta.addEventListener("click", function(){ toast("Matching by hashtags comes with the full app (demo)."); });
+  if (htCta) htCta.addEventListener("click", function(){ toast("Hashtag matching is coming soon."); });
   var htSearchEl = $("htSearchInput");
   if (htSearchEl) htSearchEl.addEventListener("input", function(){
     var q = htSearchEl.value.trim().toLowerCase().replace(/^#/, "");
@@ -3822,7 +3853,7 @@
       el.style.display = (!q || (el.getAttribute("data-tag") || "").indexOf(q) >= 0) ? "" : "none";
     });
   });
-  // My Info screen: tap a row to cycle its values (demo)
+  // My Info screen: tap a row to cycle its preview values
   document.querySelectorAll(".info-row").forEach(function(row){
     var vals = (row.getAttribute("data-vals") || "").split("|"), idx = 0;
     row.addEventListener("click", function(){
@@ -3835,7 +3866,7 @@
   // Footer screen: page links navigate via the generic data-goto handler
   // Newsletter form (footer): subscribes the email via the backend API.
   // The email address is sent to the GlobalMatch backend to manage the subscription.
-  var nlPairs = [["newsletterForm","newsletterEmail"],["newsletterFormApp","newsletterEmailApp"]];
+  var nlPairs = [["newsletterForm","newsletterEmail"]];
   nlPairs.forEach(function(pair){
     var nlForm = $(pair[0]); if (!nlForm) return;
     nlForm.addEventListener("submit", function(ev){
@@ -3863,7 +3894,7 @@
   function closeMenu(){
     if (!menuPanelEl) return;
     menuPanelEl.hidden = true;
-    ["menuBtnTop","menuBtnHero"].forEach(function(id){ var b = document.getElementById(id); if (b) b.setAttribute("aria-expanded", "false"); });
+    var mb = document.getElementById("menuBtnHero"); if (mb) mb.setAttribute("aria-expanded", "false");
   }
   function toggleMenu(btn){
     if (!menuPanelEl || !btn) return;
@@ -3875,10 +3906,8 @@
     menuPanelEl.hidden = false;
     btn.setAttribute("aria-expanded", "true");
   }
-  ["menuBtnTop","menuBtnHero"].forEach(function(id){
-    var b = document.getElementById(id);
-    if (b) b.addEventListener("click", function(ev){ ev.stopPropagation(); toggleMenu(b); });
-  });
+  var menuBtnHero = document.getElementById("menuBtnHero");
+  if (menuBtnHero) menuBtnHero.addEventListener("click", function(ev){ ev.stopPropagation(); toggleMenu(menuBtnHero); });
   document.addEventListener("click", function(ev){
     if (!menuPanelEl || menuPanelEl.hidden) return;
     if (menuPanelEl.contains(ev.target)) {
@@ -3980,6 +4009,13 @@
     if (pkgSel) fillCountrySelect(pkgSel, false, pricingCountry);
     fillLanguageSelects();
     bindEvents();
+    if (!window.__gmNavDelegated) {
+      window.__gmNavDelegated = true;
+      document.addEventListener("click", function(ev){
+        var el = ev.target && ev.target.closest ? ev.target.closest("[data-goto]") : null;
+        if (el) showPage(el.getAttribute("data-goto"));
+      });
+    }
     setGender("female");
     syncCountry(pricingCountry, "init");
     var hasManualCountry = false;
@@ -3987,7 +4023,7 @@
     if (!hasManualCountry) {
       setTimeout(function(){ detectMyLocation(null); }, 1500);
     }
-    clearSession();
+    clearSession(true); // keep saved token so logged-in users do not see guest UI while session resumes
     setTimeout(startRestSession, 300);
     setInterval(function(){
       if (SESS.me && !document.hidden) {
