@@ -879,7 +879,7 @@
 
 <nav class="breadcrumbs" id="crumbsEl" aria-label="Breadcrumb">
   <a href="#home" id="crumbsHomeLink" data-goto="landing">Home</a>
-  <span class="crumbs-sep" aria-hidden="true">›</span>
+  <span class="crumbs-sep" id="crumbsHomeSep" aria-hidden="true">›</span>
   <a href="#admin" data-goto="admin" id="crumbsMidLink" hidden>Admin</a>
   <span class="crumbs-sep" id="crumbsMidSep" aria-hidden="true" hidden>›</span>
   <span class="crumbs-cur" id="crumbsCurEl" aria-current="page"></span>
@@ -1930,8 +1930,9 @@
   var PAGE_ICONS = {landing:"🏠",pricing:"💱",login:"🔑",register:"✨",discover:"🧭",liked:"❤️",matches:"💬",dashboard:"📊",notifications:"🔔",settings:"⚙️",package:"📦",profile:"👤",admin:"🛠️",admin_payments:"💳",admin_users:"👥",admin_disputes:"⚖️",admin_pricing:"🏷️"};
   var PAGE_LABELS = {landing:"Home",pricing:"Pricing",login:"Log in",register:"Register",forgot:"Forgot password",reset:"Reset password",dashboard:"Dashboard",notifications:"Notifications",settings:"Settings",discover:"Discover",liked:"Liked You",matches:"Matches & Messages",package:"My Package",profile:"My Profile",admin:"Dashboard",admin_payments:"Payments",admin_users:"User Accounts",admin_disputes:"Disputes & Feedback",admin_pricing:"Packages & Pricing"};
   function renderCrumbs(page){
-    var cur = $("crumbsCurEl"), mid = $("crumbsMidLink"), midSep = $("crumbsMidSep");
+    var cur = $("crumbsCurEl"), mid = $("crumbsMidLink"), midSep = $("crumbsMidSep"), homeSep = $("crumbsHomeSep");
     if (!cur) return;
+    if (homeSep) homeSep.hidden = page === "landing";
     var home = $("crumbsHomeLink");
     if (home) {
       var guest = typeof role === "undefined" || role === "anonymous";
