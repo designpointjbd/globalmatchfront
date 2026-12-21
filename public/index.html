@@ -922,6 +922,7 @@
           <button type="button" class="btn-hero-white" data-goto="register" data-i18n="btnCreateProfile">Create profile</button>
           <a class="btn-hero-yellow hero-login-btn" href="#login" data-goto="login" data-i18n="btnLogin">Log in</a>
           <button type="button" class="btn-hero-yellow" id="heroDashboardBtn" data-goto="dashboard" hidden>View dashboard</button>
+          <button type="button" class="btn-hero-yellow" id="heroLogoutBtn" hidden style="background:transparent;color:#fff;border:2px solid #fff;">Log out</button>
         </div>
         <div class="hero-stats">
           <div class="hstat"><div class="hstat-num" id="statCountriesEl">250+</div><div class="hstat-label">Countries selectable</div></div>
@@ -2235,6 +2236,14 @@
       heroDashBtn.setAttribute("data-goto", target);
       heroDashBtn.textContent = target === "admin" ? "Open admin dashboard" : (target === "package" ? "Choose your package" : "View dashboard");
     }
+    var heroLogoutBtn = $("heroLogoutBtn");
+    if (heroLogoutBtn) {
+      heroLogoutBtn.hidden = !loggedIn;
+      if (!window.__gmHeroLogoutBound) {
+        window.__gmHeroLogoutBound = true;
+        heroLogoutBtn.addEventListener("click", function(){ logoutNow(); });
+      }
+    }
     var top = $("topNavEl");
     if (top) top.innerHTML = "";
     var panel = $("menuPanelEl");
@@ -2265,6 +2274,7 @@
   var PRICING_PAGE_ENABLED = false; // Separate pricing page DISABLED (owner request): Pricing links scroll to the homepage pricing section instead. Set true to re-enable #page-pricing.
   var GUEST_ONLY_PAGES = ["forgot","reset"];
   var SESSION_RESTORING = false;
+  var RESUME_RETRIES = 0;
   function showPage(page){
     if (page === "pricing" && !PRICING_PAGE_ENABLED) {
       showPage("landing");
@@ -2362,10 +2372,10 @@
     if (isForm) opts.body = body;
     var res;
     try { res = await fetch(GM_API_BASE + path, opts); }
-    catch(e) { throw new Error("Cannot reach the server. Check your connection and that the API is running."); }
+    catch(e) { var netErr = new Error("Cannot reach the server. Check your connection and that the API is running."); netErr.status = 0; throw netErr; }
     var data = null;
     try { data = await res.json(); } catch(e) {}
-    if (!res.ok) throw new Error((data && (data.error || data.detail)) || ("Request failed (" + res.status + ")"));
+    if (!res.ok) { var apiErr = new Error((data && (data.error || data.detail)) || ("Request failed (" + res.status + ")")); apiErr.status = res.status; throw apiErr; }
     return data || {};
   }
   function gmUploadPhoto(blob){
@@ -2474,6 +2484,8 @@
     var cm = $("chatMainEl"); if (cm) cm.hidden = true;
     var cp = $("chatPlaceholderEl"); if (cp) cp.hidden = false;
     fillProfileForm();
+    // Paint the logged-in shell immediately; protected data can load afterwards.
+    renderNav();
     return refreshAllData().then(function(){
       showPage(roleHome(role));
       renderNav();
@@ -2537,9 +2549,30 @@
     rpc("devInfo").then(function(r){ S.dev = !!(r && r.isDev); if (SESS.me) renderSettings(); }).catch(function(){});
     if (SESS.token) {
       rpc("resume", {}).then(function(r){
+        RESUME_RETRIES = 0;
         if (r && r.me) applySession(r.me);
         else clearSession();
-      }).catch(function(){ clearSession(); });
+      }).catch(function(e){
+        var status = e && e.status;
+        var serverProblem = status === 0 || (status >= 500 && status < 600);
+        if (serverProblem && SESS.token && RESUME_RETRIES < 2) {
+          RESUME_RETRIES += 1;
+          var cachedRole = "anonymous";
+          try { cachedRole = localStorage.getItem("gm_role") || "anonymous"; } catch(err) {}
+          role = ROLES[cachedRole] ? cachedRole : "anonymous";
+          var cachedName = "";
+          try { cachedName = localStorage.getItem("gm_name") || ""; } catch(err) {}
+          userName = cachedName || "Member";
+          SESSION_RESTORING = false;
+          renderNav();
+          if (currentPage !== roleHome(role)) showPage(roleHome(role));
+          toast("Session check unavailable. Showing saved account view.");
+          setTimeout(startRestSession, 4000);
+        } else {
+          RESUME_RETRIES = 0;
+          clearSession();
+        }
+      });
     }
   }
   function renderPhotoSlots(){
@@ -3481,7 +3514,10 @@
         SESS.token = r.token; saveToken();
         return applySession(r.me);
       }).then(function(){ toast("Welcome back!"); }).catch(function(e){
-        $("loginErrorEl").textContent = e.message || "Invalid email or password.";
+        var status = e && e.status;
+        $("loginErrorEl").textContent = (status && status >= 500) || status === 0
+          ? "Cannot verify login right now. Please try again."
+          : (e.message || "Invalid email or password.");
       });
     });
     $("forgotFormEl").addEventListener("submit", function(ev){
