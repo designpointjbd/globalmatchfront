@@ -2704,7 +2704,7 @@
     else if (ROLES[role].isMale && likesLeft <= 0) btn = '<button type="button" class="btn btn-primary like-btn" disabled>No likes left</button>';
     else btn = '<button type="button" class="btn btn-primary like-btn" data-act="like" data-name="' + esc(p.name) + '">❤ Like</button>';
     var quotaNote = (ROLES[role].isMale && mode !== "liker" && !isMatch && !liked)
-      ? "<div class='muted'>Uses 1 of your remaining " + likesLeft + " likes</div>" : "";
+      ? "<div class='muted'>" + (likesLeft > 0 ? "Uses 1 of " + likesLeft + " likes" : "No likes left") + "</div>" : "";
     var badge = '';
     if (p.verified) badge += '<span class="badge badge-free">✓ Verified</span> ';
     if (p.featured) badge += '<span class="badge badge-gold">★ Featured</span> ';
