@@ -32,32 +32,65 @@
   html.gm-has-session [data-goto="reset"] { display:none !important; }
   button { font-family:inherit; }
   .topbar { position:sticky; top:0; z-index:60; background:transparent; border-bottom:0; box-shadow:none; }
-  body:not(:has(#page-landing:not([hidden]))) .topbar { background:color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter:blur(10px) saturate(1.3); backdrop-filter:blur(10px) saturate(1.3); border-bottom:1px solid var(--line); }
-  .breadcrumbs { position:sticky; top:var(--topbar-h,110px); z-index:59; display:flex; align-items:center; gap:7px; padding:7px 64px 7px max(16px, calc((100vw - 1180px) / 2 + 14px)); background:var(--surface); border-bottom:1px solid var(--line); font-size:13.5px; line-height:1.35; }
-  .breadcrumbs a { color:var(--primary); font-weight:600; text-decoration:none; }
-  .breadcrumbs a:hover { text-decoration:underline; }
-  .crumbs-sep { color:var(--muted); }
-  .crumbs-cur { color:var(--text); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  body:has(#page-landing:not([hidden])) .breadcrumbs { display:none; }
-  /* Dashboard only: breadcrumb replaced by quick-action bar; user chip shows name only */
-  body:has(#page-dashboard:not([hidden])) .breadcrumbs{display:none;}
-  body:has(#page-dashboard:not([hidden])) .chip-pkg{display:none;}
-  .dash-bar-wrap{position:sticky;top:var(--topbar-h,110px);z-index:59;}
-  .dash-actionbar{display:none;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;}
-  .notif-dropdown{position:absolute;top:calc(100% + 8px);right:12px;width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(80,10,50,.28);padding:12px;z-index:62;}
-  .notif-drop-head{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-weight:600;}
+  body:not(:has(#page-landing:not([hidden]))) .topbar { background:color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter:blur(12px) saturate(1.3); backdrop-filter:blur(12px) saturate(1.3); border-bottom:1px solid var(--line); }
+  .breadcrumbs { position:sticky; top:var(--topbar-h,110px); z-index:59; display:flex; align-items:center; gap:8px; padding:8px 64px 8px max(16px, calc((100vw - 1180px) / 2 + 14px)); background:var(--surface); border-bottom:1px solid var(--line); font-size:13.5px; line-height:1.35; }
+  .breadcrumbs a { color:var(--muted); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .breadcrumbs a:hover { color:var(--primary); }
+  .crumbs-sep { display:inline-flex; align-items:center; color:var(--muted); opacity:.65; }
+  .crumbs-sep svg { width:14px; height:14px; display:block; }
+  .crumbs-cur { color:var(--ink); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.gm-home-page .breadcrumbs { display:none; }
+  .user-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-size:13.5px; font-weight:600; }
+  .chip-ava { width:28px; height:28px; flex:none; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; }
+  .chip-role { padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; background:color-mix(in srgb, var(--primary) 12%, var(--surface)); color:var(--primary); }
+  .chip-role.chip-staff { background:color-mix(in srgb, var(--accent) 16%, var(--surface)); color:var(--accent); }
+  .chip-role.chip-free { background:var(--free-bg); color:var(--free-ink); }
+  .chip-role.chip-pending { background:var(--demo-bg); color:var(--demo-ink); }
+  .quickbar-wrap{position:sticky;top:var(--topbar-h,110px);z-index:59;}
+  .quickbar{background:color-mix(in srgb, var(--surface) 92%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:9px 14px;}
+  .quickbar-inner{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:1180px;margin:0 auto;padding:2px;}
+  .quickbar-inner::-webkit-scrollbar{display:none;}
+  .qb-item{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 13px 6px 7px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;text-align:left;box-shadow:0 2px 10px rgba(190,40,90,.05);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease;}
+  .qb-item:hover{border-color:var(--primary);transform:translateY(-1px);box-shadow:0 6px 18px rgba(190,40,90,.12);}
+  .qb-ico{width:32px;height:32px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;}
+  .qb-ico svg{width:17px;height:17px;display:block;}
+  .qb-text{display:flex;flex-direction:column;gap:1px;line-height:1.18;}
+  .qb-label{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
+  .qb-value{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;}
+  .qb-item.has-alert .qb-value{color:var(--primary);}
+  .qb-item.has-alert .qb-ico{box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);}
+  .notif-dropdown{position:absolute;top:calc(100% + 8px);right:max(12px,calc((100vw - 1180px)/2));width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(80,10,50,.28);padding:12px;z-index:62;}
+  .notif-drop-head{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-weight:700;}
   .notif-dropdown .notif-item{border-radius:10px;}
   .notif-dropdown .notif-item:hover{background:var(--bg);}
   .notif-drop-all{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--primary);font:inherit;font-weight:600;cursor:pointer;}
   .notif-drop-all:hover{border-color:var(--primary);}
-  body:has(#page-dashboard:not([hidden])) .dash-actionbar{display:block;}
-  .dash-actionbar-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:1180px;margin:0 auto;}
-  .dash-actionbar-scroll::-webkit-scrollbar{display:none;}
-  .dash-bar-btn{flex:none;position:relative;width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
-  .dash-bar-btn:hover{border-color:var(--primary);transform:translateY(-1px);}
-  .dash-bar-ico{width:100%;height:100%;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;}
-  .dash-bar-ico svg{width:20px;height:20px;display:block;}
-  .dash-bar-badge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--primary);color:#fff;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;line-height:1;border:2px solid var(--surface);z-index:1;}
+  .dash-bar-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--primary);color:#fff;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
+  .dash-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 12px;}
+  .dash-head h2{margin:0;color:var(--primary);font-family:'Nunito','Poppins',system-ui,sans-serif;font-weight:800;font-size:24px;}
+  .dash-sub{margin:0;color:var(--muted);font-size:13.5px;}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;}
+  .section-head h3{margin:0;display:inline-flex;align-items:center;gap:9px;font-family:'Nunito','Poppins',system-ui,sans-serif;font-weight:700;font-size:17px;}
+  .sec-ico{width:28px;height:28px;flex:none;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:#fff;}
+  .sec-ico svg{width:16px;height:16px;display:block;}
+  .act-card{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .act-ico{width:38px;height:38px;flex:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#fff;}
+  .act-ico svg{width:19px;height:19px;display:block;}
+  .act-card-body{flex:1;min-width:0;}
+  .act-card-title{font-weight:700;font-size:14.5px;}
+  .act-card-sub{font-size:12.5px;color:var(--muted);}
+  .btn-ico{display:inline-flex;align-items:center;vertical-align:-3px;margin-right:6px;}
+  .btn-ico svg{width:15px;height:15px;display:block;}
+  .adm-tile{display:flex;flex-direction:column;gap:2px;}
+  .adm-tile-head{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  .adm-tile-head h3{margin:0;display:inline-flex;align-items:center;gap:9px;font-size:16px;font-weight:700;}
+  .adm-tile-head .adm-ico{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;}
+  .adm-tile-head .adm-ico svg{width:17px;height:17px;display:block;}
+  @media (max-width:700px) {
+    .user-chip .chip-name{display:none;}
+    .quickbar{padding:8px 10px;}
+    .qb-item{padding:5px 10px 5px 6px;}
+  }
   .notif-del-btn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
   .notif-del-btn:hover{color:#fff;background:var(--primary);border-color:var(--primary);}
   .notif-del-btn svg{width:16px;height:16px;display:block;}
@@ -659,7 +692,9 @@
   .menu-panel[hidden] { display:none; }
   .menu-item { text-align:left; border:0; background:transparent; color:var(--ink); font-weight:500; font-size:15px; padding:11px 13px; border-radius:10px; cursor:pointer; font-family:inherit; display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; }
   .menu-item:hover { background:var(--bg); }
-  .menu-item>span { margin-left:10px; }
+  .menu-item>span:not(.menu-ico) { margin-left:10px; }
+  .menu-ico { width:24px; height:24px; flex:none; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; color:var(--primary); background:color-mix(in srgb, var(--primary) 12%, transparent); margin-right:10px; }
+  .menu-ico svg { width:15px; height:15px; display:block; }
   .menu-item.active { color:var(--primary); background:#ffe3ec; }
   html.dark .menu-item.active { background:#4a1228; }
   @media (max-height:560px) { .hero-collage { height:auto; min-height:calc(100vh - var(--chrome-h)); min-height:calc(100svh - var(--chrome-h)); } }
@@ -866,25 +901,25 @@
     <span id="topLangWrapEl" style="display:inline-flex;align-items:center;flex:none;">
       <select id="langSelectTop" class="select lang-select" style="width:auto;display:inline-block;" title="🌐 Language (auto) — change anytime" aria-label="Language"></select>
     </span>
-    <button type="button" class="nav-btn" id="themeToggleBtn" title="Dark mode">🌙</button>
+    <button type="button" class="nav-btn" id="themeToggleBtn" title="Dark mode" aria-label="Toggle dark mode"><span id="themeIconEl" aria-hidden="true"></span></button>
   </div>
   <div class="topbar-inner">
     <div class="logo">Global<span>Match</span></div>
     <nav id="topNavEl" class="topnav-links" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></nav>
     <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:nowrap;">
-      <span id="userChipEl" style="font-weight:500;white-space:nowrap;"></span>
+      <span id="userChipEl" class="user-chip"></span>
     </span>
   </div>
 </div>
 
 <nav class="breadcrumbs" id="crumbsEl" aria-label="Breadcrumb">
   <a href="#home" id="crumbsHomeLink" data-goto="landing">Home</a>
-  <span class="crumbs-sep" id="crumbsHomeSep" aria-hidden="true">›</span>
+  <span class="crumbs-sep" id="crumbsHomeSep" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
   <a href="#admin" data-goto="admin" id="crumbsMidLink" hidden>Admin</a>
-  <span class="crumbs-sep" id="crumbsMidSep" aria-hidden="true" hidden>›</span>
+  <span class="crumbs-sep" id="crumbsMidSep" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
   <span class="crumbs-cur" id="crumbsCurEl" aria-current="page"></span>
 </nav>
-<div class="dash-bar-wrap"><nav class="dash-actionbar" id="dashActionbarEl" aria-label="Quick actions"><div class="dash-actionbar-scroll" id="dashActionbarScrollEl"></div></nav><div class="notif-dropdown" id="notifDropdownEl" hidden></div></div>
+<div class="quickbar-wrap" id="quickbarWrapEl" hidden><nav class="quickbar" id="dashActionbarEl" aria-label="Quick actions"><div class="quickbar-inner" id="dashActionbarScrollEl"></div></nav><div class="notif-dropdown" id="notifDropdownEl" hidden></div></div>
 
 <div class="screen-arrows" id="screenArrowsEl" hidden>
   <button type="button" class="scr-arrow" id="scrUpBtn" aria-label="Previous screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L21 18 L3 18 Z"/></svg></button>
@@ -892,7 +927,7 @@
 </div>
 
 <div class="menu-panel" id="menuPanelEl" hidden role="menu"></div>
-<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl">&#9776;</button>
+<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 
 <div class="wrap">
 
@@ -1445,24 +1480,24 @@
     </div>
     <p id="discoverCountEl" class="muted" style="margin:0 0 10px;"></p>
     <div id="profilesGridEl" class="profile-grid"></div>
-    <p id="noProfilesEl" class="muted" hidden>No profiles match your filters yet. Try All countries.</p>
+    <p id="noProfilesEl" class="muted" hidden>No profiles match your filters.</p>
   </section>
 
   <!-- LIKED YOU (female / premium / admin only) -->
   <section id="page-liked" hidden>
     <h2 style="margin:4px 0 4px;">Who liked you</h2>
-    <p class="muted">People who already showed interest in you. Like them back to match instantly.</p>
+    <p class="muted">Like back to match.</p>
     <div id="likedContentEl" class="profile-grid" style="margin-top:12px;"></div>
   </section>
 
   <!-- MATCHES & CHAT -->
   <section id="page-matches" hidden>
     <h2 style="margin:4px 0 4px;">Matches &amp; messages</h2>
-    <p class="muted" style="margin:0 0 10px;">Messaging is open only with people who liked you back.</p>
+    <p class="muted" style="margin:0 0 10px;">Messaging opens after a mutual like.</p>
     <div class="matches-layout">
       <div>
         <div id="matchesListEl"></div>
-        <p id="noMatchesEl" class="muted" hidden>No matches yet — like people in Discover and like-backs will appear here.</p>
+        <p id="noMatchesEl" class="muted" hidden>No matches yet.</p>
       </div>
       <div class="card">
         <p class="muted" id="chatPlaceholderEl">Select a match to open your conversation.</p>
@@ -1504,7 +1539,7 @@
       <div id="profileOkEl" style="color:var(--free-ink);font-weight:500;"></div>
       <label class="label">My photos</label>
       <div class="photo-slots" id="photoSlotsEl"></div>
-      <p class="muted">Other members see these photos on your profile. Tap an empty slot to add a photo; tap a photo to remove it. Photos are saved with your profile.</p>
+      <p class="muted">Tap a slot to add a photo, or tap a photo to remove it.</p>
       <label class="label" for="editNameInput">Name</label>
       <input id="editNameInput" class="input" maxlength="40">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -1535,8 +1570,7 @@
       </div>
       <button type="button" class="btn btn-primary" id="saveProfileBtn" style="width:100%;margin-top:16px;">Save profile</button>
       <div class="card" style="margin-top:16px;">
-        <h3 style="margin:0 0 6px;">Account &amp; settings</h3>
-        <p class="muted">Password, notifications, privacy, log out and deleting your account live in Settings.</p>
+        <h3 style="margin:0 0 10px;">Account &amp; settings</h3>
         <button type="button" class="btn btn-ghost btn-small" data-goto="settings">Open settings</button>
       </div>
     </div>
@@ -1544,15 +1578,17 @@
 
   <!-- DASHBOARD (logged-in member roles) -->
   <section id="page-dashboard" hidden>
-    <h2 style="margin:4px 0 4px;color:var(--primary);" id="dashHelloEl">Welcome back</h2>
-    <p class="muted" id="dashSubEl" style="margin:0 0 6px;"></p>
-    <div class="stat-grid" id="dashStatsEl" style="margin:10px 0;"></div>
+    <div class="dash-head">
+      <div><h2 id="dashHelloEl">Welcome back</h2><p class="dash-sub" id="dashSubEl"></p></div>
+      <button type="button" class="btn btn-ghost btn-small" data-goto="settings"><span class="btn-ico" data-ico="settings"></span>Settings</button>
+    </div>
+    <div class="stat-grid" id="dashStatsEl" style="margin:0 0 14px;"></div>
     <div id="dashPromptEl"></div>
-    <h3 style="margin:16px 0 10px;">Best matches for you</h3>
+    <div class="section-head"><h3><span class="sec-ico ico-pink" data-ico="star"></span>Best matches for you</h3><button type="button" class="btn btn-ghost btn-small" data-goto="discover">Discover</button></div>
     <div id="dashBestEl" class="profile-grid"></div>
-    <h3 style="margin:18px 0 10px;">Featured profiles</h3>
+    <div class="section-head"><h3><span class="sec-ico ico-gold" data-ico="heart"></span>Featured profiles</h3></div>
     <div id="dashFeaturedEl" class="profile-grid"></div>
-    <h3 style="margin:18px 0 8px;">Latest notifications</h3>
+    <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="bell"></span>Latest notifications</h3><button type="button" class="btn btn-ghost btn-small" data-goto="notifications">See all</button></div>
     <div class="card" id="dashNotifEl"></div>
   </section>
 
@@ -1572,7 +1608,6 @@
   <section id="page-settings" hidden>
     <div class="card" style="max-width:640px;margin:0 auto;">
       <h2 style="margin:0 0 4px;color:var(--primary);">Settings</h2>
-      <p class="muted">Account, password, notifications and privacy.</p>
       <div class="card" style="margin:10px 0;background:var(--surface);">
         <div><strong id="settingsEmailEl">—</strong></div>
         <div class="muted" id="settingsTypeEl"></div>
@@ -1583,7 +1618,6 @@
         <label style="display:flex;gap:8px;align-items:center;padding:6px 0;font-weight:500;"><input type="checkbox" class="set-toggle" data-pref="notifMsgs" checked> New messages</label>
         <label style="display:flex;gap:8px;align-items:center;padding:6px 0;font-weight:500;"><input type="checkbox" class="set-toggle" data-pref="notifMatches" checked> New matches</label>
         <label id="pkgReminderRow" style="display:flex;gap:8px;align-items:center;padding:6px 0;font-weight:500;"><input type="checkbox" class="set-toggle" data-pref="notifPkg" checked> Package &amp; quota reminders</label>
-        <p class="muted">Changes save to your account on the server.</p>
       </div>
       <h3 style="margin:14px 0 6px;">Privacy</h3>
       <div class="card">
@@ -1593,7 +1627,7 @@
         </select>
         <label style="display:flex;gap:8px;align-items:center;padding:10px 0 4px;font-weight:500;"><input type="checkbox" class="set-toggle" data-pref="hidePhotos"> Hide my photos until we match</label>
         <label style="display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:500;"><input type="checkbox" class="set-toggle" data-pref="showOnline" checked> Show when I am online</label>
-        <p class="muted">Photo privacy: when hidden, other members see no photos on your profile until you match (see Safety Tips).</p>
+        <p class="muted">Hidden photos appear only after you match.</p>
       </div>
       <div class="card" style="margin-top:16px;">
         <h3 style="margin:0 0 6px;">Change password</h3>
@@ -1605,12 +1639,10 @@
         <input id="cpNewInput" class="input" type="password" autocomplete="new-password">
         <label class="label" for="cpConfirmInput">Confirm new password</label>
         <input id="cpConfirmInput" class="input" type="password" autocomplete="new-password">
-        <p class="muted">Passwords are hashed on the server and never stored in plain text.</p>
-        <button type="button" class="btn btn-primary btn-small" id="changePassBtn">Update password</button>
+        <button type="button" class="btn btn-primary btn-small" id="changePassBtn" style="margin-top:10px;">Update password</button>
       </div>
       <div class="card" style="margin-top:12px;border-color:var(--primary);">
-        <h3 style="margin:0 0 6px;">Account</h3>
-        <p class="muted">Log out of this account on this device, or delete your account permanently. Your account data lives on the GlobalMatch server.</p>
+        <h3 style="margin:0 0 8px;">Account</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost btn-small" id="profileLogoutBtn">Log out</button>
           <button type="button" class="btn btn-ghost btn-small" id="deleteAccountBtn">Delete account</button>
@@ -1621,8 +1653,7 @@
         <div id="blockedListEl"></div>
       </div>
       <div class="card" style="margin-top:12px;" id="devCardEl" hidden>
-        <h3 style="margin:0 0 6px;">Developer tools</h3>
-        <p class="muted">Visible only to staff tools confirmed by the server. Promote your own account to admin, or reset all app data.</p>
+        <h3 style="margin:0 0 10px;">Developer tools</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-ghost btn-small" id="devPromoteBtn">Promote my account to admin</button>
           <button type="button" class="btn btn-ghost btn-small" id="devWipeBtn">Reset all data</button>
@@ -1633,38 +1664,38 @@
 
   <!-- ADMIN DASHBOARD (admin role only) -->
   <section id="page-admin" hidden>
-    <h2 style="margin:4px 0 4px;">Admin Dashboard</h2>
-    <p class="muted">Management only. Admin accounts have <strong>no package, no likes, no matches and no member profile</strong> — this area is for running GlobalMatch: disputes &amp; feedback, payments and user accounts.</p>
-    <div class="card" style="margin:12px 0;border-color:var(--accent);">
-      <strong>🛠️ Signed in as staff.</strong> <span class="muted">Member features (Discover, Liked You, Matches &amp; Messages, My Package, My Profile) are never shown to admin accounts. Use the sections below to manage the site.</span>
+    <div class="dash-head">
+      <div><h2>Admin</h2><p class="dash-sub">Members, payments and feedback at a glance</p></div>
+      <button type="button" class="btn btn-ghost btn-small" data-goto="admin_users"><span class="btn-ico" data-ico="users"></span>All accounts</button>
     </div>
-    <div class="stat-grid" style="margin:12px 0;">
-      <div class="card"><div class="stat-num" id="adminStatTotalEl">—</div><div class="muted">Total accounts</div></div>
-      <div class="card"><div class="stat-num" id="adminStatWomenEl">—</div><div class="muted">Women (free)</div></div>
-      <div class="card"><div class="stat-num" id="adminStatMenEl">—</div><div class="muted">Paying men</div></div>
-      <div class="card"><div class="stat-num" id="adminStatRevenueEl">—</div><div class="muted">Revenue this month (demo)</div></div>
-      <div class="card"><div class="stat-num" id="adminOpenCountEl">—</div><div class="muted">Open disputes &amp; feedback</div></div>
-      <div class="card"><div class="stat-num" id="adminStatExpiringEl">—</div><div class="muted">Packages expiring soon</div></div>
+    <div class="stat-grid" style="margin:0 0 14px;">
+      <div class="card stat-card"><span class="stat-ico ico-pink" data-ico="users"></span><div class="stat-num" id="adminStatTotalEl">—</div><div class="muted">Total accounts</div></div>
+      <div class="card stat-card"><span class="stat-ico ico-green" data-ico="smile"></span><div class="stat-num" id="adminStatWomenEl">—</div><div class="muted">Women (free)</div></div>
+      <div class="card stat-card"><span class="stat-ico ico-violet" data-ico="usercheck"></span><div class="stat-num" id="adminStatMenEl">—</div><div class="muted">Paying men</div></div>
+      <div class="card stat-card"><span class="stat-ico ico-gold" data-ico="card"></span><div class="stat-num" id="adminStatRevenueEl">—</div><div class="muted">Revenue this month (demo)</div></div>
+      <div class="card stat-card"><span class="stat-ico ico-orange" data-ico="flag"></span><div class="stat-num" id="adminOpenCountEl">—</div><div class="muted">Open disputes &amp; feedback</div></div>
+      <div class="card stat-card"><span class="stat-ico ico-violet" data-ico="clock"></span><div class="stat-num" id="adminStatExpiringEl">—</div><div class="muted">Packages expiring soon</div></div>
     </div>
+    <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="grid"></span>Manage</h3></div>
     <div class="grid2">
-      <div class="card">
-        <h3 style="margin:0 0 6px;">⚖️ Disputes &amp; feedback</h3>
-        <p class="muted">Member reports, payment disputes and feedback. Resolve, dismiss or escalate each item.</p>
-        <button type="button" class="btn btn-primary btn-small" data-goto="admin_disputes" style="margin-top:8px;">Open disputes queue</button>
+      <div class="card adm-tile">
+        <div class="adm-tile-head"><span class="adm-ico ico-orange" data-ico="flag"></span><h3>Disputes &amp; feedback</h3></div>
+        <p class="muted">Reports, payment disputes and member messages</p>
+        <button type="button" class="btn btn-primary btn-small" data-goto="admin_disputes" style="margin-top:8px;">Open queue</button>
       </div>
-      <div class="card">
-        <h3 style="margin:0 0 6px;">💳 Payments</h3>
-        <p class="muted">Demo checkout records in local currency. Check, complete or refund records.</p>
+      <div class="card adm-tile">
+        <div class="adm-tile-head"><span class="adm-ico ico-pink" data-ico="card"></span><h3>Payments</h3></div>
+        <p class="muted">Demo checkout records and refunds</p>
         <button type="button" class="btn btn-primary btn-small" data-goto="admin_payments" style="margin-top:8px;">View payments</button>
       </div>
-      <div class="card">
-        <h3 style="margin:0 0 6px;">👥 User accounts</h3>
-        <p class="muted">Search members, see their package and status, verify, suspend or reactivate accounts.</p>
+      <div class="card adm-tile">
+        <div class="adm-tile-head"><span class="adm-ico ico-green" data-ico="users"></span><h3>User accounts</h3></div>
+        <p class="muted">Verify, suspend or reactivate members</p>
         <button type="button" class="btn btn-primary btn-small" data-goto="admin_users" style="margin-top:8px;">Manage accounts</button>
       </div>
-      <div class="card">
-        <h3 style="margin:0 0 6px;">🏷️ Packages &amp; pricing</h3>
-        <p class="muted">Manage the USD base prices and like/message quotas for Starter, Standard, Premium and Elite.</p>
+      <div class="card adm-tile">
+        <div class="adm-tile-head"><span class="adm-ico ico-gold" data-ico="tag"></span><h3>Packages &amp; pricing</h3></div>
+        <p class="muted">Base prices, likes and message quotas</p>
         <button type="button" class="btn btn-primary btn-small" data-goto="admin_pricing" style="margin-top:8px;">Edit packages</button>
       </div>
     </div>
@@ -1673,7 +1704,7 @@
   <!-- ADMIN PAYMENTS (admin only) -->
   <section id="page-admin_payments" hidden>
     <h2 style="margin:4px 0 4px;">Payments</h2>
-    <p class="muted">Demo package checkouts are recorded here. Prices are shown in each member's local currency; refunds cancel the member's package immediately.</p>
+    <p class="muted">Demo checkouts in local currency. Refunds cancel the member's package.</p>
     <div class="card" style="margin-top:12px;">
       <div style="overflow-x:auto;">
         <table class="tbl">
@@ -1681,14 +1712,13 @@
           <tbody id="adminPaymentsBody"></tbody>
         </table>
       </div>
-      <p class="muted" style="margin-top:10px;">Refunds cancel the member's package access immediately. Payment disputes from members also appear in <strong>Disputes &amp; Feedback</strong>.</p>
     </div>
   </section>
 
   <!-- ADMIN USER ACCOUNTS (admin only) -->
   <section id="page-admin_users" hidden>
     <h2 style="margin:4px 0 4px;">User Accounts</h2>
-    <p class="muted">Every GlobalMatch account. Verify new members, suspend problem accounts, or reactivate them. Women are always Free Forever; men show their current package.</p>
+    <p class="muted">Verify, suspend or reactivate members.</p>
     <div class="card" style="margin-top:12px;">
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px;">
         <div style="min-width:210px;flex:1;">
@@ -1715,7 +1745,7 @@
   <!-- ADMIN DISPUTES & FEEDBACK (admin only) -->
   <section id="page-admin_disputes" hidden>
     <h2 style="margin:4px 0 4px;">Disputes &amp; Feedback</h2>
-    <p class="muted">Everything members send us: profile reports, payment disputes and general feedback. <strong>Resolve</strong> when action is taken, <strong>Dismiss</strong> when no action is needed, or <strong>Escalate</strong> for a second look.</p>
+    <p class="muted">Reports, payment disputes and feedback.</p>
     <div class="card" style="margin-top:12px;">
       <div id="adminReportsEl"></div>
     </div>
@@ -1724,7 +1754,7 @@
   <!-- ADMIN PACKAGES & PRICING (admin only) -->
   <section id="page-admin_pricing" hidden>
     <h2 style="margin:4px 0 4px;">Packages &amp; Pricing</h2>
-    <p class="muted">Manage preview prices and what men get. The USD price below is the base price every country's local price is built from. Women stay Free Forever and are never charged. Saving updates prices for everyone.</p>
+    <p class="muted">Base USD prices and monthly quotas. Women stay Free Forever.</p>
     <div class="card" style="margin-top:12px;">
       <div style="overflow-x:auto;">
         <table class="tbl">
@@ -1928,27 +1958,27 @@
     male_premium:{label:"Male · Premium", home:"dashboard", isMale:true, isFemale:false, canSeeLikers:true, packageCode:"gold"},
     admin:{label:"Admin", home:"admin", isMale:false, isFemale:false, canSeeLikers:false, packageCode:null, isAdmin:true}
   };
-  var PAGE_ICONS = {landing:"🏠",pricing:"💱",login:"🔑",register:"✨",discover:"🧭",liked:"❤️",matches:"💬",dashboard:"📊",notifications:"🔔",settings:"⚙️",package:"📦",profile:"👤",admin:"🛠️",admin_payments:"💳",admin_users:"👥",admin_disputes:"⚖️",admin_pricing:"🏷️"};
-  var PAGE_LABELS = {landing:"Home",pricing:"Pricing",login:"Log in",register:"Register",forgot:"Forgot password",reset:"Reset password",dashboard:"Dashboard",notifications:"Notifications",settings:"Settings",discover:"Discover",liked:"Liked You",matches:"Matches & Messages",package:"My Package",profile:"My Profile",admin:"Dashboard",admin_payments:"Payments",admin_users:"User Accounts",admin_disputes:"Disputes & Feedback",admin_pricing:"Packages & Pricing"};
+  var PAGE_LABELS = {landing:"Home",pricing:"Pricing",login:"Log in",register:"Register",forgot:"Forgot password",reset:"Reset password",dashboard:"Dashboard",notifications:"Notifications",settings:"Settings",discover:"Discover",liked:"Liked You",matches:"Matches & Messages",package:"My Package",profile:"My Profile",admin:"Admin",admin_payments:"Payments",admin_users:"User Accounts",admin_disputes:"Disputes & Feedback",admin_pricing:"Packages & Pricing"};
+  var HOME_PAGES = ["landing","dashboard","admin","package"];
   function renderCrumbs(page){
-    var cur = $("crumbsCurEl"), mid = $("crumbsMidLink"), midSep = $("crumbsMidSep"), homeSep = $("crumbsHomeSep");
+    var cur = $("crumbsCurEl"), homeSep = $("crumbsHomeSep"), home = $("crumbsHomeLink");
+    var mid = $("crumbsMidLink"), midSep = $("crumbsMidSep");
     if (!cur) return;
-    if (homeSep) homeSep.hidden = page === "landing";
-    var home = $("crumbsHomeLink");
+    var guest = typeof role === "undefined" || role === "anonymous";
+    var isHome = HOME_PAGES.indexOf(page) >= 0 && page === (guest ? "landing" : roleHome(role));
+    document.body.classList.toggle("gm-home-page", isHome);
     if (home) {
-      var guest = typeof role === "undefined" || role === "anonymous";
       var homePage = guest ? "landing" : roleHome(role);
       home.setAttribute("data-goto", homePage);
       home.setAttribute("href", "#" + homePage);
-      home.textContent = guest ? "Home" : (PAGE_LABELS[homePage] || "Dashboard");
+      home.innerHTML = icoSvg("home") + "<span>" + (guest ? "Home" : (role === "admin" ? "Admin" : "Dashboard")) + "</span>";
     }
-    var isAdminSub = page.indexOf("admin_") === 0;
-    if (mid) mid.hidden = !isAdminSub;
-    if (midSep) midSep.hidden = !isAdminSub;
-    if (page === "landing") { cur.textContent = ""; return; }
+    if (homeSep) homeSep.hidden = guest ? page === "landing" : isHome;
+    if (mid) mid.hidden = true;
+    if (midSep) midSep.hidden = true;
+    if (isHome) { cur.textContent = ""; return; }
     var overrides = {privacy:"Privacy Policy", refund:"Refund Policy", safety:"Safety Tips", faq:"FAQ"};
-    var label = overrides[page] || PAGE_LABELS[page] || (page.charAt(0).toUpperCase() + page.slice(1));
-    cur.textContent = label;
+    cur.textContent = overrides[page] || PAGE_LABELS[page] || (page.charAt(0).toUpperCase() + page.slice(1));
   }
   function navPagesFor(role){
     if (role === "anonymous") return ["landing","pricing","login","register"];
@@ -2248,11 +2278,12 @@
     if (top) top.innerHTML = "";
     var panel = $("menuPanelEl");
     if (panel) {
+      var MENU_ICONS = {landing:"home",dashboard:"grid",admin:"shield",discover:"compass",liked:"heart",matches:"chat",notifications:"bell",package:"pack",profile:"usercheck",settings:"settings",admin_payments:"card",admin_users:"users",admin_disputes:"flag",admin_pricing:"tag"};
       panel.innerHTML = pages.map(function(p){
         var label = PAGE_LABELS[p];
         if (p === "notifications") { var un = unreadNotifCount(); if (un > 0) label += " (" + un + ")"; }
-        return '<button type="button" class="menu-item' + (currentPage===p ? " active" : "") + '" data-goto="' + p + '">' + esc(label) + (currentPage===p ? "<span>✓</span>" : "") + "</button>";
-      }).join("") + (role !== "anonymous" ? '<button type="button" class="menu-item" id="logoutBtnTop">Log out</button>' : "");
+        return '<button type="button" class="menu-item' + (currentPage===p ? " active" : "") + '" data-goto="' + p + '"><span class="menu-ico">' + icoSvg(MENU_ICONS[p] || "bell") + '</span>' + esc(label) + (currentPage===p ? "<span>✓</span>" : "") + "</button>";
+      }).join("") + (role !== "anonymous" ? '<button type="button" class="menu-item" id="logoutBtnTop"><span class="menu-ico">' + icoSvg("lock") + '</span>Log out</button>' : "");
       var logoutBtnTop = $("logoutBtnTop");
       if (logoutBtnTop) logoutBtnTop.addEventListener("click", function(){ logoutNow(); });
     }
@@ -2262,12 +2293,18 @@
     $("topCountryWrapEl").style.display = "inline-flex";
     var chip = $("userChipEl");
     if (role === "anonymous") { chip.textContent = ""; }
-    else if (ROLES[role].isFemale) { chip.innerHTML = esc(userName) + ' <span class="chip-pkg">· Free Forever ∞</span>'; }
-    else if (role === "male_pending") { chip.textContent = userName; }
-    else if (ROLES[role].isAdmin) { chip.innerHTML = esc(userName) + ' <span class="chip-pkg">· 🛠️ Staff (no package)</span>'; }
     else {
-      var pkg = PACKAGES[myPkgCode()] || PACKAGES.bronze;
-      chip.innerHTML = esc(userName) + ' <span class="chip-pkg">· ' + pkg.name + " · ❤ " + fmtQuota(likesLeft, pkg.likes>=9999) + " · ✉ " + fmtQuota(messagesLeft, pkg.messages>=9999) + "</span>";
+      var initials = String(userName || "?").trim().split(/\s+/).slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("");
+      var hue = nameHue(userName);
+      var badge = "";
+      if (ROLES[role].isAdmin) badge = '<span class="chip-role chip-staff">Admin</span>';
+      else if (ROLES[role].isFemale) badge = '<span class="chip-role chip-free">Free</span>';
+      else if (role === "male_pending") badge = '<span class="chip-role chip-pending">Pending</span>';
+      else {
+        var pkg = PACKAGES[myPkgCode()] || PACKAGES.bronze;
+        badge = '<span class="chip-role">' + esc(pkg.name) + "</span>";
+      }
+      chip.innerHTML = '<span class="chip-ava" style="background:linear-gradient(135deg,hsl(' + hue + ' 72% 56%),hsl(' + ((hue + 40) % 360) + ' 72% 48%))">' + esc(initials) + '</span><span class="chip-name">' + esc(userName) + "</span>" + badge;
     }
   }
   var STATIC_PAGES = ["about","contact","privacy","terms","refund","safety","faq"];
@@ -2296,6 +2333,7 @@
     closeNotifDropdown();
     currentPage = page;
     renderCrumbs(page);
+    updateDashBar();
     ["landing","pricing","register","login","forgot","reset","dashboard","discover","liked","matches","notifications","package","profile","settings","admin","admin_payments","admin_users","admin_disputes","admin_pricing","about","contact","privacy","terms","refund","safety","faq"].forEach(function(p){
       var el = $("page-" + p); if (el) el.hidden = (p !== page);
     });
@@ -2756,9 +2794,27 @@
       users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
       pack: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
       smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
-      compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'
+      compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+      home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+      shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+      star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+      chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+      clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+      grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+      card: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',
+      tag: '<path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+      flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+      lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
     };
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[kind] || paths.bell) + '</svg>';
+  }
+  function hydrateInlineIcons(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ico]"), function(el){
+      el.innerHTML = icoSvg(el.getAttribute("data-ico"));
+    });
   }
   function notifIconFor(n){
     var ic = n.icon || "", g = n.goto || "";
@@ -2853,25 +2909,54 @@
     loadNotifications().then(function(){ if (!dd.hidden) renderNotifDropdown(); });
   }
   function updateDashBar(){
-    var bar = $("dashActionbarScrollEl"); if (!bar || !SESS.me) return;
-    var r = ROLES[role];
-    var badge = function(n){ return n > 0 ? '<span class="dash-bar-badge">' + (n > 99 ? "99+" : n) + "</span>" : ""; };
-    var item = function(ico, cls, label, page, n){
-      return '<button type="button" class="dash-bar-btn" data-barpage="' + page + '" aria-label="' + label + '" title="' + label + '"><span class="dash-bar-ico ' + cls + '">' + icoSvg(ico) + "</span>" + badge(n || 0) + "</button>";
+    var bar = $("dashActionbarScrollEl"), wrap = $("quickbarWrapEl");
+    if (!bar) return;
+    var loggedIn = !!SESS.token && role !== "anonymous";
+    var authPages = ["login","register","forgot","reset"];
+    if (wrap) wrap.hidden = !loggedIn || currentPage === "landing" || authPages.indexOf(currentPage) >= 0;
+    if (!loggedIn) { bar.innerHTML = ""; return; }
+    var r = ROLES[role] || {};
+    var item = function(ico, cls, label, value, page, alert){
+      return '<button type="button" class="qb-item' + (alert ? " has-alert" : "") + '"' + (page ? ' data-barpage="' + page + '"' : ' data-notifdrop="1"') + '><span class="qb-ico ' + cls + '">' + icoSvg(ico) + '</span><span class="qb-text"><span class="qb-label">' + label + '</span><span class="qb-value">' + esc(value) + "</span></span></button>";
     };
-    var unreadMsgs = 0; S.matches.forEach(function(m){ unreadMsgs += m.unread || 0; });
-    var likesN = (r.isFemale || role === "male_premium") ? likersCount() : 0;
-    bar.innerHTML =
-      item("bell", "ico-violet", "Notifications", "notifications", unreadNotifCount()) +
-      item("chat", "ico-pink", "Messages", "matches", unreadMsgs) +
-      item("users", "ico-orange", "Matches", "matches", matchNames.length) +
-      item("heart", "ico-gold", "Likes", "liked", likesN) +
-      item("compass", "ico-green", "Discover", "discover", 0);
+    var un = unreadNotifCount();
+    var html = item("bell", "ico-violet", "Notifications", un ? un + " new" : "0 new", "", un > 0);
+    if (r.isAdmin) {
+      var openDisputes = (S.adminStats && S.adminStats.openDisputes) || 0;
+      var pendingPays = (S.adminPayments || []).filter(function(p){ return p.status === "Pending"; }).length;
+      var totalUsers = (S.adminStats && S.adminStats.totalUsers) || (S.adminUsers || []).length;
+      html += item("flag", "ico-orange", "Disputes", openDisputes, "admin_disputes", openDisputes > 0)
+            + item("card", "ico-pink", "Payments", pendingPays + " pending", "admin_payments", pendingPays > 0)
+            + item("users", "ico-green", "Accounts", totalUsers, "admin_users", false)
+            + item("tag", "ico-gold", "Packages", "Edit", "admin_pricing", false);
+    } else if (role === "male_pending") {
+      html += item("pack", "ico-gold", "My package", "Choose", "package", false)
+            + item("usercheck", "ico-green", "My profile", "Edit", "profile", false)
+            + item("settings", "ico-violet", "Settings", "Open", "settings", false);
+    } else {
+      var unreadMsgs = 0; S.matches.forEach(function(m){ unreadMsgs += m.unread || 0; });
+      var pkg = PACKAGES[(SESS.me && SESS.me.packageCode) || r.packageCode || "bronze"] || PACKAGES.bronze;
+      var likesVal = (r.isFemale || role === "male_premium") ? likersCount() + " received" : fmtQuota(likesLeft, pkg.likes >= 9999) + " left";
+      html += item("chat", "ico-pink", "Messages", unreadMsgs ? unreadMsgs + " new" : "Open", "matches", unreadMsgs > 0)
+            + item("users", "ico-orange", "Matches", matchNames.length, "matches", false)
+            + item("heart", "ico-gold", "Likes", likesVal, "liked", false);
+      if (r.isFemale) {
+        html += item("send", "ico-violet", "Messages", "Unlimited", "matches", false)
+              + item("compass", "ico-green", "Discover", "Explore", "discover", false)
+              + item("usercheck", "ico-pink", "My profile", "Edit", "profile", false);
+      } else {
+        html += item("send", "ico-violet", "Messages left", fmtQuota(messagesLeft, pkg.messages >= 9999), "package", false)
+              + item("compass", "ico-green", "Discover", "Explore", "discover", false)
+              + item("pack", "ico-orange", "Package", pkg.name, "package", false);
+      }
+    }
+    bar.innerHTML = html;
     Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage]"), function(b){
       b.addEventListener("click", function(){ showPage(b.getAttribute("data-barpage")); });
     });
-    var nb = bar.querySelector('[data-barpage="notifications"]');
-    if (nb) { nb.setAttribute("data-notifdrop", "1"); nb.removeAttribute("data-barpage"); nb.addEventListener("click", function(){ toggleNotifDropdown(); }); }
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-notifdrop]"), function(b){
+      b.addEventListener("click", function(){ toggleNotifDropdown(); });
+    });
     if (!updateDashBar._docBound) {
       updateDashBar._docBound = true;
       document.addEventListener("click", function(e){
@@ -2887,18 +2972,17 @@
     if (!r.isMale && !r.isFemale) return;
     $("dashHelloEl").textContent = "Welcome back, " + userName;
     var bits = [];
-    if (r.isFemale) bits.push("Free Forever — unlimited likes & messages");
-    else if (r.isMale) bits.push(PACKAGES[r.packageCode].name + " package");
+    if (r.isFemale) bits.push("Free Forever");
+    else if (r.isMale) bits.push((PACKAGES[r.packageCode] || PACKAGES.bronze).name + " package");
     bits.push(matchNames.length + (matchNames.length === 1 ? " match" : " matches"));
-    var un = unreadNotifCount();
-    if (un) bits.push(un + " unread notification" + (un === 1 ? "" : "s"));
     $("dashSubEl").textContent = bits.join(" · ");
     var comp = profileCompleteness();
+    var un = unreadNotifCount();
     var stats = "";
     stats += statCard("users", "ico-pink", matchNames.length, "Matches");
     if (r.isFemale || role === "male_premium") stats += statCard("heart", "ico-orange", likersCount(), "Likes received");
     if (r.isMale) {
-      var pkg = PACKAGES[(SESS.me && SESS.me.packageCode) || r.packageCode];
+      var pkg = PACKAGES[(SESS.me && SESS.me.packageCode) || r.packageCode] || PACKAGES.bronze;
       stats += statCard("thumb", "ico-pink", fmtQuota(likesLeft, pkg.likes >= 9999), "Likes left");
       stats += statCard("send", "ico-violet", fmtQuota(messagesLeft, pkg.messages >= 9999), "Messages left");
     }
@@ -2907,23 +2991,18 @@
     $("dashStatsEl").innerHTML = stats;
     updateDashBar();
     var prompts = "";
-    if (r.isMale && role !== "male_premium") prompts += '<div class="card" style="border-color:var(--primary);margin-bottom:14px;"><strong>Upgrade your package</strong><br><span class="muted">More likes and messages every month — see plans in your currency.</span><br><button type="button" class="btn btn-primary btn-small" data-dashgoto="package" style="margin-top:8px;">View packages</button></div>';
-    if (comp.pct < 100) prompts += '<div class="card" style="margin-bottom:14px;"><strong>Complete your profile (' + comp.pct + '%)</strong><br><span class="muted">Members with fuller profiles get more matches.</span><br><button type="button" class="btn btn-primary btn-small" data-dashgoto="profile" style="margin-top:8px;">Edit profile</button></div>';
+    if (r.isMale && role !== "male_premium") prompts += '<div class="card act-card" style="border-color:var(--primary);"><span class="act-ico ico-gold">' + icoSvg("pack") + '</span><div class="act-card-body"><div class="act-card-title">Upgrade your package</div><div class="act-card-sub">More likes and messages every month</div></div><button type="button" class="btn btn-primary btn-small" data-goto="package">View packages</button></div>';
+    if (comp.pct < 100) prompts += '<div class="card act-card"><span class="act-ico ico-green">' + icoSvg("usercheck") + '</span><div class="act-card-body"><div class="act-card-title">Complete your profile · ' + comp.pct + '%</div><div class="act-card-sub">Add the missing details to finish your profile</div></div><button type="button" class="btn btn-ghost btn-small" data-goto="profile">Edit profile</button></div>';
     $("dashPromptEl").innerHTML = prompts;
     var best = bestMatchesFor(3);
-    $("dashBestEl").innerHTML = best.map(function(p){ return profileCardHtml(p, "dash", scoreMatch(p)); }).join("") || "<p class='muted'>No new suggestions right now — check Discover.</p>";
+    $("dashBestEl").innerHTML = best.map(function(p){ return profileCardHtml(p, "dash", scoreMatch(p)); }).join("") || "<p class='muted'>No suggestions right now.</p>";
     bindCardButtons($("dashBestEl"));
     var bestNames = best.map(function(p){ return p.name; });
     var feat = featuredProfilesFor(3, bestNames);
-    $("dashFeaturedEl").innerHTML = feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") || "<p class='muted'>No featured profiles yet. Check Discover.</p>";
+    $("dashFeaturedEl").innerHTML = feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") || "<p class='muted'>No featured profiles.</p>";
     bindCardButtons($("dashFeaturedEl"));
     var nw = $("dashNotifEl");
-    if (S.notifs.length) {
-      nw.innerHTML = S.notifs.slice(0, 3).map(function(n){ return notifItemHtml(n, true); }).join("") + '<button type="button" class="btn btn-ghost btn-small" data-dashgoto="notifications" style="margin-top:10px;">See all notifications</button>';
-    } else nw.innerHTML = "<p class='muted'>No notifications yet.</p>";
-    Array.prototype.forEach.call(document.querySelectorAll("#page-dashboard [data-dashgoto]"), function(b){
-      b.addEventListener("click", function(){ showPage(b.getAttribute("data-dashgoto")); });
-    });
+    nw.innerHTML = S.notifs.length ? S.notifs.slice(0, 3).map(function(n){ return notifItemHtml(n, true); }).join("") : "<p class='muted'>No notifications yet.</p>";
     Array.prototype.forEach.call(document.querySelectorAll("#dashNotifEl [data-notif-id]"), function(row){
       row.addEventListener("click", function(){
         var id = row.getAttribute("data-notif-id"), n = null;
@@ -3315,6 +3394,7 @@
     set("adminOpenCountEl", st.openDisputes || 0);
     set("adminStatExpiringEl", st.expiringSoon || 0);
     renderAdminPayments(); renderAdminUsers(); renderAdminDisputes(); renderAdminPricing();
+    updateDashBar();
   }
   function loadAdminData(){
     return rpc("adminDashboard", {}).then(function(r){
@@ -3335,7 +3415,7 @@
     profileHashtags = (me.hashtags || []).slice();
     var em = $("profileEmailEl"), tp = $("profileTypeEl");
     if (em) em.textContent = me.email || "—";
-    if (tp) tp.textContent = !me.id ? "Not logged in" : me.isAdmin ? "🛠️ Staff account (no package)" : me.gender === "female" ? "♀ Female · Free Forever ∞" : !me.packageCode ? "♂ Male · package payment pending" : "♂ Male · " + PACKAGES[me.packageCode].name + " package";
+    if (tp) tp.textContent = !me.id ? "Not logged in" : me.isAdmin ? "Admin" : me.gender === "female" ? "Free Forever" : !me.packageCode ? "Package payment pending" : PACKAGES[me.packageCode].name + " package";
     var pe = $("profileErrorEl"), po = $("profileOkEl"), ce = $("cpErrorEl"), co = $("cpOkEl");
     if (pe) pe.textContent = ""; if (po) po.textContent = ""; if (ce) ce.textContent = ""; if (co) co.textContent = "";
     renderProfileHashtags();
@@ -3372,12 +3452,18 @@
   }
   function bindEvents(){
     // Role comes from the logged-in account.
+    var syncThemeIcon = function(){
+      var el = $("themeIconEl");
+      if (el) el.innerHTML = icoSvg(document.documentElement.classList.contains("dark") ? "sun" : "moon");
+      var btn = $("themeToggleBtn");
+      if (btn) btn.title = document.documentElement.classList.contains("dark") ? "Light mode" : "Dark mode";
+    };
     $("themeToggleBtn").addEventListener("click", function(){
       var dark = document.documentElement.classList.toggle("dark");
       try { localStorage.setItem("gm-theme", dark ? "dark" : "light"); } catch(e) {}
-      this.textContent = dark ? "☀️" : "🌙";
+      syncThemeIcon();
     });
-    if (document.documentElement.classList.contains("dark")) $("themeToggleBtn").textContent = "☀️";
+    syncThemeIcon();
     ["countrySelectTop","pricingCountrySelect","regCountrySelect","editCountrySelect"].forEach(function(id){
       var el = $(id);
       if (el) el.addEventListener("change", function(){ syncCountry(el.value, "manual-country"); });
@@ -3645,6 +3731,7 @@
     r.setProperty("--topbar-h", th + "px");
     r.setProperty("--chrome-h", th + "px");
   }
+  hydrateInlineIcons();
   fitChrome();
   window.addEventListener("resize", fitChrome);
   window.addEventListener("load", fitChrome);
