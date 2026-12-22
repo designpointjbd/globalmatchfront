@@ -176,7 +176,7 @@
   .grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start; }
   @media (max-width:880px) { .grid2 { grid-template-columns:1fr; } }
   .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,320px)); gap:14px; align-items:start; }
-  .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
+  .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
   .avatar-band { height:110px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; font-weight:600; }
   .avatar-mini { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px; flex:none; }
   .profile-body { padding:12px 14px 14px; }
@@ -2936,7 +2936,7 @@
     } else {
       var unreadMsgs = 0; S.matches.forEach(function(m){ unreadMsgs += m.unread || 0; });
       var pkg = PACKAGES[(SESS.me && SESS.me.packageCode) || r.packageCode || "bronze"] || PACKAGES.bronze;
-      var likesVal = (r.isFemale || role === "male_premium") ? likersCount() + " received" : fmtQuota(likesLeft, pkg.likes >= 9999) + " left";
+      var likesVal = r.isFemale ? (likersCount() + " received") : fmtQuota(likesLeft, pkg.likes >= 9999) + " left";
       html += item("chat", "ico-pink", "Messages", unreadMsgs ? unreadMsgs + " new" : "Open", "matches", unreadMsgs > 0)
             + item("users", "ico-orange", "Matches", matchNames.length, "matches", false)
             + item("heart", "ico-gold", "Likes", likesVal, "liked", false);
