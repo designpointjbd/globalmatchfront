@@ -175,7 +175,7 @@
   .hero p { margin:0; max-width:660px; line-height:1.55; }
   .grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start; }
   @media (max-width:880px) { .grid2 { grid-template-columns:1fr; } }
-  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:14px; }
+  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,320px)); gap:14px; align-items:start; }
   .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); }
   .avatar-band { height:110px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; font-weight:600; }
   .avatar-mini { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px; flex:none; }
@@ -2343,11 +2343,11 @@
     if (page === "forgot") { var fw = $("forgotWrapEl"), fs = $("forgotSentEl"), fe = $("forgotErrorEl"); if (fw) fw.hidden = false; if (fs) fs.hidden = true; if (fe) fe.textContent = ""; }
     if (page === "reset") { var rw = $("resetWrapEl"), rd = $("resetDoneEl"), re = $("resetErrorEl"), rem = $("resetEmailInput"); if (rw) rw.hidden = false; if (rd) rd.hidden = true; if (re) re.textContent = ""; if (rem && demoResetEmail) rem.value = demoResetEmail; }
     if (SESSION_RESTORING) return; // cached role is only for hiding guest UI; wait for token verification before loading data
-    if (page === "dashboard") { renderDashboard(); loadDiscover(); loadLikers(); loadNotifications().then(function(){ updateNotifBadge(); if (currentPage === "dashboard") renderDashboard(); }); }
+    if (page === "dashboard") { renderDashboard(); loadDiscover(); if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers(); loadNotifications().then(function(){ updateNotifBadge(); if (currentPage === "dashboard") renderDashboard(); }); }
     if (page === "notifications") { renderNotifications(); loadNotifications().then(function(){ renderNotifications(); updateNotifBadge(); }); }
     if (page === "settings") renderSettings();
     if (page === "discover") { renderDiscover(); loadDiscover().then(function(){ if (currentPage === "discover") renderDiscover(); }); }
-    if (page === "liked") { renderLiked(); loadLikers().then(function(){ if (currentPage === "liked") renderLiked(); }); }
+    if (page === "liked") { renderLiked(); if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers().then(function(){ if (currentPage === "liked") renderLiked(); }); else { S.likers = []; renderLiked(); } }
     if (page === "matches") { renderMatches(); if (openChatName) { if (threads[openChatName]) renderChat(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
     if (page === "package") renderPackagePage();
     if (page.indexOf("admin") === 0) { renderAdmin(); loadAdminData(); }
