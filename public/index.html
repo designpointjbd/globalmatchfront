@@ -42,6 +42,8 @@
   body.gm-home-page .breadcrumbs { display:none; }
   .user-chip { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; font-size:13.5px; font-weight:600; }
   .chip-ava { width:36px; height:36px; flex:none; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; }
+  /* Duplicate name/avatar removed: the header profile picture (top-right) is the single account indicator now. */
+  .user-chip { display:none !important; }
   .chip-role { padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; background:color-mix(in srgb, var(--primary) 12%, var(--surface)); color:var(--primary); }
   .chip-role.chip-staff { background:color-mix(in srgb, var(--accent) 16%, var(--surface)); color:var(--accent); }
   .chip-role.chip-free { background:var(--free-bg); color:var(--free-ink); }
@@ -96,6 +98,8 @@
   .notif-del-btn svg{width:16px;height:16px;display:block;}
   .topstrip { background:#000; color:#fff; display:flex; justify-content:flex-start; align-items:center; gap:14px; padding:5px 14px; }
   .topstrip #themeToggleBtn { margin-left:auto; }
+  #themeIconEl{display:inline-flex;align-items:center;justify-content:center;}
+  #themeIconEl svg{width:18px;height:18px;display:block;}
   .topstrip .select { background:#111; color:#fff; border-color:#444; padding:3px 6px; font-weight:500; font-size:14px; }
   .topstrip .nav-btn { background:#111; color:#fff; border-color:#444; padding:3px 9px; }
   #topCurrencyEl { color:#fff; font-size:15px; }
@@ -1022,7 +1026,7 @@
     <span id="topLangWrapEl" style="display:inline-flex;align-items:center;flex:none;">
       <select id="langSelectTop" class="select lang-select" style="width:auto;display:inline-block;" title="🌐 Language (auto) — change anytime" aria-label="Language"></select>
     </span>
-    <button type="button" class="nav-btn" id="themeToggleBtn" title="Dark mode" aria-label="Toggle dark mode"><span id="themeIconEl" aria-hidden="true"></span></button>
+    <button type="button" class="nav-btn" id="themeToggleBtn" title="Dark mode" aria-label="Toggle dark mode"><span id="themeIconEl" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button>
   </div>
   <div class="topbar-inner">
     <div class="logo">Global<span>Match</span></div>
@@ -1598,7 +1602,7 @@
       <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="sameCountryInput"> My country only</label>
       <div style="min-width:190px;flex:1;">
         <label class="label" for="searchInput" style="margin-top:0;">Search name or city</label>
-        <input id="searchInput" class="input" placeholder="Search by name">
+        <input id="searchInput" class="input" placeholder="Search by name" autocomplete="off" name="discover-search">
       </div>
       <div style="min-width:130px;flex:1;">
         <label class="label" for="filterAgeMin" style="margin-top:0;">Age from</label>
@@ -1745,9 +1749,9 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
           <h3 style="margin:0;">Find people</h3>
-          <p class="muted" id="dashDiscoverSubEl" style="margin:4px 0 0;">Search and filter profiles.</p>
+          <p class="muted" id="dashDiscoverSubEl" style="margin:4px 0 0;">Quick search — results open on the Discover page, where you can fine-tune filters.</p>
         </div>
-        <button type="button" class="btn btn-ghost btn-small" id="dashClearFiltersBtn">Clear filters</button><button type="button" class="btn btn-primary btn-small" id="dashSearchBtn" style="margin-left:10px;">Search</button>
+        <button type="button" class="btn btn-ghost btn-small" id="dashClearFiltersBtn">Reset form</button><button type="button" class="btn btn-primary btn-small" id="dashSearchBtn" style="margin-left:10px;">Search</button>
       </div>
       <div id="dashDiscoverBannerEl"></div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
@@ -1758,7 +1762,7 @@
         <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="dashSameCountryInput"> My country only</label>
         <div style="min-width:190px;flex:1;">
           <label class="label" for="dashSearchInput" style="margin-top:0;">Search name or city</label>
-          <input id="dashSearchInput" class="input" placeholder="Search by name">
+          <input id="dashSearchInput" class="input" placeholder="Search by name" autocomplete="off" name="dash-search">
         </div>
         <div style="min-width:130px;flex:1;">
           <label class="label" for="dashFilterAgeMin" style="margin-top:0;">Age from</label>
@@ -2176,10 +2180,10 @@
   }
   function navPagesFor(role){
     if (role === "anonymous") return ["landing","pricing","login","register"];
-    if (role === "female") return ["dashboard","liked","profile","settings"];  // dashboard, liked, profile, settings (nav menu)
+    if (role === "female") return ["dashboard","discover","liked","profile","settings"];  // dashboard, discover (search results), liked, profile, settings (nav menu)
     if (role === "male_pending") return ["package","profile","settings"];
-    if (role === "male_starter") return ["dashboard","package","profile","settings"];  // dashboard, package, profile, settings (nav menu)
-    if (role === "male_premium") return ["dashboard","liked","package","profile","settings"];  // dashboard, liked, profile, settings (nav menu)
+    if (role === "male_starter") return ["dashboard","discover","package","profile","settings"];  // dashboard, discover (search results), package, profile, settings (nav menu)
+    if (role === "male_premium") return ["dashboard","discover","liked","package","profile","settings"];  // dashboard, discover (search results), liked, package, profile, settings (nav menu)
     if (role === "admin") return ["admin","admin_payments","admin_users","admin_disputes","admin_pricing"];
     return [];
   }
@@ -3142,7 +3146,8 @@
   }
   function notifItemHtml(n, bare){
     var nic = notifIconFor(n);
-    var inner = '<span class="notif-ico ' + nic[1] + '">' + icoSvg(nic[0]) + '</span><span style="flex:1;min-width:0;"><span style="display:block;' + (n.unread ? 'font-weight:500;' : '') + '">' + n.html + '</span><span class="muted" style="font-size:13px;">' + esc(relTime(n.ts)) + '</span></span>' + (n.unread ? '<span style="width:10px;height:10px;border-radius:50%;background:var(--primary);flex:none;margin-top:6px;" aria-label="Unread"></span>' : '');
+    var html = /Welcome to GlobalMatch/.test(String(n.html || "")) ? ("Welcome " + esc(String(userName || "there").trim().split(/\s+/)[0] || "there") + "!") : n.html;
+    var inner = '<span class="notif-ico ' + nic[1] + '">' + icoSvg(nic[0]) + '</span><span style="flex:1;min-width:0;"><span style="display:block;' + (n.unread ? 'font-weight:500;' : '') + '">' + html + '</span><span class="muted" style="font-size:13px;">' + esc(relTime(n.ts)) + '</span></span>' + (n.unread ? '<span style="width:10px;height:10px;border-radius:50%;background:var(--primary);flex:none;margin-top:6px;" aria-label="Unread"></span>' : '');
     if (bare) return '<div class="notif-item" data-notif-id="' + esc(n.id) + '" role="button" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;">' + inner + "</div>";
     return inner;
   }
@@ -3343,12 +3348,15 @@
     var notifRow = $("dashNotifRowEl");
     if (notifRow) {
       var latest = (S.notifs || []).find(function(n){ return n && n.unread; }) || null;
-      var msg = latest ? (latest.html || "New notification") : ("Welcome back, " + esc(userName || "there"));
+      var firstName = String(userName || "there").trim().split(/\s+/)[0] || "there";
+      var welcomeMsg = "Welcome " + esc(firstName) + "!";
+      var isWelcomeNotif = !latest || /Welcome to GlobalMatch/.test(String(latest.html || ""));
+      var msg = isWelcomeNotif ? welcomeMsg : (latest.html || "New notification");
       var id = latest ? ("notif:" + latest.id) : ("welcome:" + (userName || "user"));
       if (notifRow._dismissedId !== id) {
         notifRow.style.display = "";
         notifRow.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;">'
-          + '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong style="margin-right:8px;">' + (latest ? 'Notification' : 'Welcome') + '</strong><span>' + msg + '</span></div>'
+          + '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (isWelcomeNotif ? '' : '<strong style="margin-right:8px;">Notification</strong>') + '<span>' + msg + '</span></div>'
           + '<button type="button" class="btn btn-ghost btn-small" id="dashNotifCloseBtn">Close</button></div>';
         var closeBtn = $("dashNotifCloseBtn");
         if (closeBtn) closeBtn.addEventListener("click", function(){ notifRow._dismissedId = id; notifRow.style.display = "none"; if (notifRow._timer) clearTimeout(notifRow._timer); });
@@ -3382,10 +3390,11 @@
 
     // Featured profiles carousel init
     (function(){
-      var track = $(".carousel-track")[0];
-      var slides = $(".carousel-slide");
-      var prevBtn = $(".carousel-prev")[0];
-      var nextBtn = $(".carousel-next")[0];
+      var track = document.querySelector(".carousel-track");
+      var slides = document.querySelectorAll(".carousel-slide");
+      var prevBtn = document.querySelector(".carousel-prev");
+      var nextBtn = document.querySelector(".carousel-next");
+      if (!track || !slides.length) return;
       var index = 0;
       var timer = null;
       
@@ -3428,8 +3437,7 @@
     $("dashRandomEl").innerHTML = rand.length ? rand.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>No profiles to show yet.</p>";
     bindCardButtons($("dashRandomEl"));
 
-    // Render dashboard search/filter results using the same discover logic
-    renderDiscover();
+    // No filtered/search results on the dashboard: quick-search copies to Discover on Search.
 
   }
   function renderSettings(){
@@ -3461,9 +3469,10 @@
     if (dc) dc.hidden = !S.dev;
   }
   function discoverCtx(){
-    // Prefer dashboard filters when on dashboard; fallback to discover page filters.
+    // Search results render only on the Discover page. The dashboard quick-search
+    // copies its values into the Discover filters when Search is clicked.
     var onDash = currentPage === "dashboard";
-    var pick = function(dashId, id){ return $(onDash ? dashId : id) || $(dashId) || $(id); };
+    var pick = function(dashId, id){ return $(onDash ? dashId : id); };
     return {
       grid: pick("dashProfilesGridEl","profilesGridEl"),
       fCountry: pick("dashFilterCountrySelect","filterCountrySelect"),
@@ -3969,7 +3978,34 @@
       });
     }
     bindDiscoverFilters("");
-    bindDiscoverFilters("dash");
+    // Dashboard quick-search: copy values into the Discover filters, then open Discover.
+    // (No live filtering and no results on the dashboard itself.)
+    var dashSearchBtn = $("dashSearchBtn");
+    if (dashSearchBtn) dashSearchBtn.addEventListener("click", function(){
+      var copyVal = function(fromId, toId){ var a = $(fromId), b = $(toId); if (a && b) b.value = a.value; };
+      var copyChk = function(fromId, toId){ var a = $(fromId), b = $(toId); if (a && b) b.checked = a.checked; };
+      copyVal("dashFilterCountrySelect", "filterCountrySelect");
+      copyChk("dashSameCountryInput", "sameCountryInput");
+      copyVal("dashSearchInput", "searchInput");
+      copyVal("dashFilterAgeMin", "filterAgeMin");
+      copyVal("dashFilterAgeMax", "filterAgeMax");
+      copyChk("dashFilterVerifiedInput", "filterVerifiedInput");
+      copyChk("dashFilterOnlineInput", "filterOnlineInput");
+      showPage("discover");
+    });
+    var dashResetBtn = $("dashClearFiltersBtn");
+    if (dashResetBtn) dashResetBtn.addEventListener("click", function(){
+      var setVal = function(id, v){ var e = $(id); if (e) e.value = v; };
+      var setChk = function(id, v){ var e = $(id); if (e) e.checked = v; };
+      setVal("dashFilterCountrySelect", "");
+      setChk("dashSameCountryInput", false);
+      setVal("dashSearchInput", "");
+      setVal("dashFilterAgeMin", "18");
+      setVal("dashFilterAgeMax", "99");
+      setChk("dashFilterVerifiedInput", false);
+      setChk("dashFilterOnlineInput", false);
+      toast("Form reset.");
+    });
     var chatSendBtn = $("chatSendBtn");
     var chatInput = $("chatInput");
     if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
@@ -4092,7 +4128,7 @@
       rpc("login", { email: $("loginEmailInput").value.trim(), password: $("loginPassInput").value }).then(function(r){
         SESS.token = r.token; saveToken();
         return applySession(r.me);
-      }).then(function(){ toast("Welcome back!"); }).catch(function(e){
+      }).then(function(){ var fn = String(userName || "").trim().split(/\s+/)[0]; toast(fn ? ("Welcome " + fn + "!") : "Welcome!"); }).catch(function(e){
         var status = e && e.status;
         $("loginErrorEl").textContent = (status && status >= 500) || status === 0
           ? "Cannot verify login right now. Please try again."
