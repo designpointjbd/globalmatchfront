@@ -957,7 +957,7 @@
     <div class="notif-dropdown" id="notifDropdownEl" hidden></div>
   </span>
 </div>
-<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl"><span class="user-pic-tiny" title="Profile"><img src="images/brand-women-1.webp" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--line);"></span></button>
+<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl"><span class="user-pic-tiny" title="Profile"><img src="images/brand-women-1.webp" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--line);"></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 
 <div class="wrap">
 
@@ -4500,3 +4500,10 @@
 
 </body>
 </html>
+ border-color:#e11d63; background:#ffeeef; box-shadow:0 4px 12px rgba(225,29,99,.25); } border-color:#e11d63; background:#ffeeef; box-shadow:0 4px 12px rgba(225,29,99,.25); } border-color:#e11d63; background:#ffeeef; box-shadow:0 4px 12px rgba(225,29,99,.25); }.profile-card.featured { border-color:#e11d63; background:#ffeeef; box-shadow:0 4px 12px rgba(225,29,99,.25); }
+
+/* Conditional display based on login status */
+html.gm-has-session .user-pic-tiny { display:block; }
+html.gm-has-session .menu-btn.hero-menu svg { display:none; }
+html:not(.gm-has-session) .user-pic-tiny { display:none; }
+html:not(.gm-has-session) .menu-btn.hero-menu svg { display:block; }
