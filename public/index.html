@@ -897,6 +897,100 @@
   @media (min-width:1024px) and (min-height:700px) { .hero-btns { width:min(430px,92%); gap:16px; } }
   /* Hero faces are JS-physics driven (big, drifting, bouncing) — CSS float animation off */
   .collage-bg .face { animation:none !important; }
+
+/* Featured profiles carousel */
+.featured-carousel {
+  position: relative;
+  max-width: 100%;
+  margin: 14px 0;
+}
+.carousel-track {
+  display: flex;
+  overflow: hidden;
+  scroll-behavior: smooth;
+  gap: 14px;
+  padding: 8px 0;
+}
+.carousel-slide {
+  flex: 0 0 280px;
+  margin: 0 7px;
+}
+.carousel-ico {
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+  margin: 0 auto;
+  display: block;
+}
+.carousel-ico-arrow-left {
+  margin: 8px auto 0;
+}
+.carousel-ico-arrow-right {
+  margin: 8px auto 0;
+}
+.carousel-ico svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.featured-carousel .profile-card {
+  margin: 0 !important;
+}
+.featured-carousel .profile-card .avatar-band {
+  height: 180px;
+}
+.featured-carousel .profile-card h3 {
+  font-size: 14px;
+  margin: 4px 0 2px;
+}
+.featured-carousel .profile-card .muted {
+  font-size: 12px;
+}
+.featured-carousel .profile-card .profile-body {
+  padding: 6px 4px 0;
+}
+.featured-carousel .profile-card .muted + div {
+  margin-top: 4px;
+}
+.carousel-prev,
+.carousel-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.carousel-prev:hover,
+.carousel-next:hover {
+  background: var(--primary);
+  color: #fff;
+}
+.carousel-prev {
+  left: 8px;
+}
+.carousel-next {
+  right: 8px;
+}
+@media (max-width: 500px) {
+  .carousel-prev,
+  .carousel-next {
+    width: 30px;
+    height: 30px;
+  }
+  .featured-carousel .profile-card {
+    flex: 0 0 220px;
+  }
+}
 </style>
 <script>
   (function(){
@@ -957,7 +1051,7 @@
     <div class="notif-dropdown" id="notifDropdownEl" hidden></div>
   </span>
 </div>
-<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl"><span class="user-pic-tiny" title="Profile"><img src="images/brand-women-1.webp" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--line);"></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 
 <div class="wrap">
 
@@ -3236,6 +3330,43 @@
     }
 
     var bestNames = bestMatchesFor(6).map(function(p){ return p.name; });
+
+    // Featured profiles carousel init
+    (function(){
+      var track = $(".carousel-track")[0];
+      var slides = $(".carousel-slide");
+      var prevBtn = $(".carousel-prev")[0];
+      var nextBtn = $(".carousel-next")[0];
+      var index = 0;
+      var timer = null;
+      
+      function goToSlide(n) {
+        index = (n + slides.length) % slides.length;
+        track.scrollLeft = slides[index].offsetLeft;
+      }
+      
+      function nextSlide() {
+        goToSlide(index + 1);
+      }
+      
+      function prevSlide() {
+        goToSlide(index - 1);
+      }
+      
+      if (prevBtn && nextBtn && slides.length > 1) {
+        prevBtn.addEventListener("click", prevSlide);
+        nextBtn.addEventListener("click", nextSlide);
+        // Auto-play
+        timer = setInterval(nextSlide, 5000);
+        track.addEventListener("mouseleave", function() {
+          if (timer) { clearInterval(timer); timer = null; }
+        });
+        track.addEventListener("mouseenter", function() {
+          if (timer) { clearInterval(timer); timer = setInterval(nextSlide, 5000); }
+        });
+      }
+    })();
+
     var feat = featuredProfilesFor(12, []);
     $("dashFeaturedEl").innerHTML = feat.length ? feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>No featured profiles yet.</p>";
     bindCardButtons($("dashFeaturedEl"));
