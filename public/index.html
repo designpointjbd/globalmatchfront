@@ -2391,6 +2391,21 @@
     return (me.packageCode === "bronze" || me.packageCode === "silver") ? "male_starter" : "male_premium";
   }
   function myPkgCode(){ return SESS.me ? SESS.me.packageCode : null; }
+  function quotaLowPercent(left, total){
+    if (!total || total >= 9999) return false;
+    var n = Number(left);
+    if (!isFinite(n)) return false;
+    return (n / total) <= 0.20;
+  }
+  function shouldShowUpgradePrompt(){
+    var r = ROLES[role];
+    if (!r || !r.isMale || role === "male_premium") return false;
+    var pkg = PACKAGES[myPkgCode() || "bronze"] || PACKAGES.bronze;
+    var likesTotal = (pkg && pkg.likes) || 0;
+    var msgsTotal = (pkg && pkg.messages) || 0;
+    if (likesLeft <= 0 || messagesLeft <= 0) return true; // exhausted: needs action
+    return quotaLowPercent(likesLeft, likesTotal) || quotaLowPercent(messagesLeft, msgsTotal);
+  }
   function nameHue(name){ var h = 0, s = String(name || "?"); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
   function relTime(ts){
     if (!ts) return "";
@@ -3087,7 +3102,18 @@
     $("dashStatsEl").innerHTML = stats;
     updateDashBar();
     var prompts = "";
-    if (r.isMale && role !== "male_premium") prompts += '<div class="card act-card" style="border-color:var(--primary);"><span class="act-ico ico-gold">' + icoSvg("pack") + '</span><div class="act-card-body"><div class="act-card-title">Upgrade your package</div><div class="act-card-sub">More likes and messages every month</div></div><button type="button" class="btn btn-primary btn-small" data-goto="package">View packages</button></div>';
+    if (shouldShowUpgradePrompt()) {
+      var pkg = PACKAGES[myPkgCode() || "bronze"] || PACKAGES.bronze;
+      var lowLikes = likesLeft <= 0 || quotaLowPercent(likesLeft, pkg.likes);
+      var lowMsgs = messagesLeft <= 0 || quotaLowPercent(messagesLeft, pkg.messages);
+      var what = (lowLikes && lowMsgs) ? "likes and messages" : (lowMsgs ? "messages" : "likes");
+      var pct = Math.min(
+        (pkg.likes >= 9999 ? 100 : (pkg.likes ? (likesLeft / pkg.likes) * 100 : 100)),
+        (pkg.messages >= 9999 ? 100 : (pkg.messages ? (messagesLeft / pkg.messages) * 100 : 100))
+      );
+      var pctText = (likesLeft <= 0 || messagesLeft <= 0) ? "Quota used up" : (Math.max(0, Math.round(pct)) + "% left");
+      prompts += '<div class="card act-card" style="border-color:var(--primary);"><span class="act-ico ico-gold">' + icoSvg("pack") + '</span><div class="act-card-body"><div class="act-card-title">Upgrade your package</div><div class="act-card-sub">' + esc(pctText) + ' for ' + what + '. Upgrade to keep going.</div></div><button type="button" class="btn btn-primary btn-small" data-goto="package">View packages</button></div>';
+    }
     if (comp.pct < 100) prompts += '<div class="card act-card"><span class="act-ico ico-green">' + icoSvg("usercheck") + '</span><div class="act-card-body"><div class="act-card-title">Complete your profile - ' + comp.pct + '%</div><div class="act-card-sub">Add the missing details to finish your profile</div></div><button type="button" class="btn btn-ghost btn-small" data-goto="profile">Edit profile</button></div>';
     $("dashPromptEl").innerHTML = prompts;
     var best = bestMatchesFor(6);
@@ -3168,8 +3194,13 @@
       ? "Free women's plan - like freely and message your matches without limits."
       : "Like people you are interested in. When they like you back, messaging opens.";
     var banner = $("discoverBannerEl");
-    if (r.isMale && likesLeft <= 0) {
-      banner.innerHTML = "<div class='card' style='border-color:var(--primary);margin-bottom:12px;'><strong>You have used all likes in this package.</strong> Upgrade to keep meeting people. <button type='button' class='btn btn-primary btn-small' id='bannerUpgradeBtn'>Upgrade package</button></div>";
+    if (r.isMale && shouldShowUpgradePrompt()) {
+      var pkg = PACKAGES[myPkgCode() || "bronze"] || PACKAGES.bronze;
+      var lowLikes = likesLeft <= 0 || quotaLowPercent(likesLeft, pkg.likes);
+      var lowMsgs = messagesLeft <= 0 || quotaLowPercent(messagesLeft, pkg.messages);
+      var msg = (likesLeft <= 0) ? "You have used all likes in this package." : (messagesLeft <= 0 ? "You have used all messages in this package." : "Your package quota is running low (less than 20% left).");
+      var why = (lowLikes && lowMsgs) ? "likes and messages" : (lowMsgs ? "messages" : "likes");
+      banner.innerHTML = "<div class='card' style='border-color:var(--primary);margin-bottom:12px;'><strong>" + esc(msg) + "</strong> Upgrade to keep " + why + " going. <button type='button' class='btn btn-primary btn-small' id='bannerUpgradeBtn'>Upgrade package</button></div>";
       $("bannerUpgradeBtn").addEventListener("click", function(){ showPage("package"); });
     } else banner.innerHTML = "";
   }
