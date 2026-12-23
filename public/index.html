@@ -3110,7 +3110,7 @@
     $("noProfilesEl").hidden = list.length > 0;
     bindCardButtons(grid);
     var r = ROLES[role];
-        $("discoverSubEl").textContent = r.isFemale
+    $("discoverSubEl").textContent = r.isFemale
       ? "Free women's plan - like freely and message your matches without limits."
       : "Like people you are interested in. When they like you back, messaging opens.";
     var banner = $("discoverBannerEl");
@@ -3549,30 +3549,35 @@
       $("filterVerifiedInput").checked = false; $("filterOnlineInput").checked = false;
       renderDiscover();
     });
-    $("chatSendBtn").addEventListener("click", sendChat);
-    $("chatInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); sendChat(); } });
-    $("blockBtn").addEventListener("click", function(){
+    var chatSendBtn = $("chatSendBtn");
+    var chatInput = $("chatInput");
+    if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
+    if (chatInput) chatInput.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); sendChat(); } });
+    var blockBtn = $("blockBtn");
+    if (blockBtn) blockBtn.addEventListener("click", function(){
       if (!openChatName) return;
       var p = findProfile(openChatName); if (!p) return;
       if (!window.confirm("Block " + p.name + "? You will no longer see each other and any match will end.")) return;
       rpc("blockUser", { toId: p.id }).then(function(){
         toast(p.name + " blocked.");
         openChatName = null;
-        $("chatMainEl").hidden = true;
-        $("chatPlaceholderEl").hidden = false;
+        var cm = $("chatMain"); if (cm) cm.hidden = true;
+        var cp = $("chatPlaceholder"); if (cp) cp.hidden = false;
+        var ch = $("chatHeader"); if (ch) ch.hidden = true;
         return rpc("me", {});
       }).then(function(r){
         if (r && r.me) SESS.me = r.me;
         loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); loadDiscover();
       }).catch(function(e){ toast(e.message || "Could not block."); });
     });
-    $("reportBtn").addEventListener("click", function(){
+    var reportBtn = $("reportBtn");
+    if (reportBtn) reportBtn.addEventListener("click", function(){
       if (!openChatName) return;
       var p = findProfile(openChatName); if (!p) return;
-      var reason = window.prompt("Report " + p.name + " — briefly, why?") || "";
+      var reason = window.prompt("Report " + p.name + " - briefly, why?") || "";
       if (!reason.trim()) return;
       rpc("report", { toId: p.id, reason: reason }).then(function(){
-        toast("Report sent. Thank you — our team will review it.");
+        toast("Report sent. Thank you - our team will review it.");
       }).catch(function(e){ toast(e.message || "Could not send report."); });
     });
     $("saveProfileBtn").addEventListener("click", function(){
