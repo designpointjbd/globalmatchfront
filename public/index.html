@@ -59,7 +59,7 @@
   .qb-value{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;}
   .qb-item.has-alert .qb-value{color:var(--primary);}
   .qb-item.has-alert .qb-ico{box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);}
-  .notif-dropdown{position:absolute;top:calc(100% + 8px);right:max(12px,calc((100vw - 1180px)/2));width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(80,10,50,.28);padding:12px;z-index:62;}
+  /* notif-dropdown positioned near top icon */
   .notif-drop-head{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-weight:700;}
   .notif-dropdown .notif-item{border-radius:10px;}
   .notif-dropdown .notif-item:hover{background:var(--bg);}
@@ -691,9 +691,20 @@
     .newsletter { gap:10px; }
   }
   .menu-btn { width:42px; height:42px; border:0; background:transparent; color:var(--ink); font-size:24px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; flex:none; }
-  .menu-btn.hero-menu { position:fixed; top:calc(var(--topbar-h,110px) + 8px); right:16px; z-index:90; background:transparent; border:0; box-shadow:none; color:#fff; transition:opacity .6s ease; }
+  .top-icon-btn{position:relative;width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(40,0,20,.06);}
+  .top-icon-btn:hover{border-color:#f3b7cd;background:#fff8fb;}
+  .top-icon-glyph svg{width:19px;height:19px;display:block;}
+  .top-icon-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;line-height:18px;text-align:center;border:2px solid var(--surface);box-shadow:0 4px 10px rgba(225,29,99,.35);}
+  .top-icon-badge[hidden]{display:none !important;}
+  .notif-anchor{position:relative;display:inline-flex;align-items:center;}
+  .notif-dropdown{position:absolute;top:calc(100% + 10px);right:0;width:min(360px,calc(100vw - 24px));max-height:min(70vh,520px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(80,10,50,.28);padding:12px;z-index:95;}
+  .top-head-actions{position:fixed;top:calc(var(--topbar-h,110px) + 8px);right:66px;z-index:91;display:inline-flex;gap:8px;align-items:center;}
+  .top-head-actions[hidden]{display:none !important;}
+  .menu-btn.hero-menu { position:fixed; top:calc(var(--topbar-h,110px) + 8px); right:16px; z-index:92; background:transparent; border:0; box-shadow:none; color:#fff; transition:opacity .6s ease; }
   body:not(:has(#page-landing:not([hidden]))) .menu-btn.hero-menu { top:calc(var(--topbar-h,110px) - 42px); color:var(--ink); }
+  body:not(:has(#page-landing:not([hidden]))) .top-head-actions { top:calc(var(--topbar-h,110px) - 44px); }
   .menu-btn.hero-menu.idle { opacity:.3; }
+  @media (max-width:640px){ .top-head-actions{right:58px;gap:6px;} .top-icon-btn{width:38px;height:38px;} }
   .menu-panel { position:fixed; z-index:85; width:max-content; max-width:calc(100vw - 16px); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 40px rgba(40,0,20,.28); padding:8px; display:flex; flex-direction:column; gap:2px; }
   .menu-panel[hidden] { display:none; }
   .menu-item { text-align:left; border:0; background:transparent; color:var(--ink); font-weight:500; font-size:15px; padding:11px 13px; border-radius:10px; cursor:pointer; font-family:inherit; display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; }
@@ -912,7 +923,7 @@
   <div class="topbar-inner">
     <div class="logo">Global<span>Match</span></div>
     <nav id="topNavEl" class="topnav-links" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></nav>
-    <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:nowrap;">
+    <span style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:nowrap;position:relative;">
       <span id="userChipEl" class="user-chip"></span>
     </span>
   </div>
@@ -925,7 +936,7 @@
   <span class="crumbs-sep" id="crumbsMidSep" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
   <span class="crumbs-cur" id="crumbsCurEl" aria-current="page"></span>
 </nav>
-<div class="quickbar-wrap" id="quickbarWrapEl" hidden><nav class="quickbar" id="dashActionbarEl" aria-label="Quick actions"><div class="quickbar-inner" id="dashActionbarScrollEl"></div></nav><div class="notif-dropdown" id="notifDropdownEl" hidden></div></div>
+<div class="quickbar-wrap" id="quickbarWrapEl" hidden><nav class="quickbar" id="dashActionbarEl" aria-label="Quick actions"><div class="quickbar-inner" id="dashActionbarScrollEl"></div></nav></div>
 
 <div class="screen-arrows" id="screenArrowsEl" hidden>
   <button type="button" class="scr-arrow" id="scrUpBtn" aria-label="Previous screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L21 18 L3 18 Z"/></svg></button>
@@ -933,6 +944,19 @@
 </div>
 
 <div class="menu-panel" id="menuPanelEl" hidden role="menu"></div>
+<div class="top-head-actions" id="topHeadActionsEl">
+  <button type="button" class="top-icon-btn" id="topMsgBtn" aria-label="Messages" title="Messages" hidden>
+    <span class="top-icon-glyph" data-ico="chat"></span>
+    <span class="top-icon-badge" id="topMsgBadge" hidden>0</span>
+  </button>
+  <span class="notif-anchor">
+    <button type="button" class="top-icon-btn" id="topNotifBtn" aria-label="Notifications" title="Notifications" hidden>
+      <span class="top-icon-glyph" data-ico="bell"></span>
+      <span class="top-icon-badge" id="topNotifBadge" hidden>0</span>
+    </button>
+    <div class="notif-dropdown" id="notifDropdownEl" hidden></div>
+  </span>
+</div>
 <button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" aria-expanded="false" aria-controls="menuPanelEl"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 
 <div class="wrap">
@@ -3030,56 +3054,72 @@
     dd.hidden = false;
     loadNotifications().then(function(){ if (!dd.hidden) renderNotifDropdown(); });
   }
+  function unreadMsgCount(){
+    var n = 0; (S.matches || []).forEach(function(m){ n += Number(m.unread) || 0; }); return n;
+  }
   function updateDashBar(){
     var bar = $("dashActionbarScrollEl"), wrap = $("quickbarWrapEl");
-    if (!bar) return;
+    var topMsg = $("topMsgBtn"), topNotif = $("topNotifBtn");
+    var topMsgBadge = $("topMsgBadge"), topNotifBadge = $("topNotifBadge");
+    var setBadge = function(el, n){ if (!el) return; var c = Number(n) || 0; el.textContent = c > 99 ? "99+" : String(c); el.hidden = c <= 0; };
     var loggedIn = !!SESS.token && role !== "anonymous";
     var authPages = ["login","register","forgot","reset"];
+    var un = unreadNotifCount();
+    var unreadMsgs = unreadMsgCount();
+
+    var headActions = $("topHeadActionsEl");
+    if (topMsg) topMsg.hidden = !loggedIn;
+    if (topNotif) topNotif.hidden = !loggedIn;
+    if (headActions) headActions.hidden = !loggedIn;
+    setBadge(topNotifBadge, un);
+    setBadge(topMsgBadge, unreadMsgs);
+    if (topMsg) topMsg.title = unreadMsgs ? ("Messages (" + unreadMsgs + " new)") : "Messages";
+    if (topNotif) topNotif.title = un ? ("Notifications (" + un + " new)") : "Notifications";
+    injectIcos(document);
+
     if (wrap) wrap.hidden = !loggedIn || currentPage === "landing" || authPages.indexOf(currentPage) >= 0;
-    if (!loggedIn) { bar.innerHTML = ""; return; }
+    if (!bar) return;
+    if (!loggedIn) { bar.innerHTML = ""; closeNotifDropdown(); return; }
+
     var r = ROLES[role] || {};
     var item = function(ico, cls, label, value, page, alert){
-      return '<button type="button" class="qb-item' + (alert ? " has-alert" : "") + '"' + (page ? ' data-barpage="' + page + '"' : ' data-notifdrop="1"') + '><span class="qb-ico ' + cls + '">' + icoSvg(ico) + '</span><span class="qb-text"><span class="qb-label">' + label + '</span><span class="qb-value">' + esc(value) + "</span></span></button>";
+      return '<button type="button" class="qb-item' + (alert ? " has-alert" : "") + '"' + (page ? ' data-barpage="' + page + '"' : '') + '><span class="qb-ico ' + cls + '">' + icoSvg(ico) + '</span><span class="qb-text"><span class="qb-label">' + label + '</span><span class="qb-value">' + esc(value) + "</span></span></button>";
     };
-    var un = unreadNotifCount();
-    var html = item("bell", "ico-violet", "Notifications", un ? un + " new" : "0 new", "", un > 0);
+    // Messages/notifications moved to top header (left of hamburger). Keep dashboard bar for other quick actions only.
+    var html = "";
     if (r.isAdmin) {
       var openDisputes = (S.adminStats && S.adminStats.openDisputes) || 0;
       var pendingPays = (S.adminPayments || []).filter(function(p){ return p.status === "Pending"; }).length;
       var totalUsers = (S.adminStats && S.adminStats.totalUsers) || (S.adminUsers || []).length;
-      html += item("flag", "ico-orange", "Disputes", openDisputes, "admin_disputes", openDisputes > 0)
+      html += item("flag", "ico-orange", "Disputes", String(openDisputes), "admin_disputes", openDisputes > 0)
             + item("card", "ico-pink", "Payments", pendingPays + " pending", "admin_payments", pendingPays > 0)
-            + item("users", "ico-green", "Accounts", totalUsers, "admin_users", false)
+            + item("users", "ico-green", "Accounts", String(totalUsers), "admin_users", false)
             + item("tag", "ico-gold", "Packages", "Edit", "admin_pricing", false);
     } else if (role === "male_pending") {
       html += item("pack", "ico-gold", "My package", "Choose", "package", false)
             + item("usercheck", "ico-green", "My profile", "Edit", "profile", false)
             + item("settings", "ico-violet", "Settings", "Open", "settings", false);
     } else {
-      var unreadMsgs = 0; S.matches.forEach(function(m){ unreadMsgs += m.unread || 0; });
-      html += item("chat", "ico-pink", "Messages", unreadMsgs ? unreadMsgs + " new" : "Open", "matches", unreadMsgs > 0)
-            + item("users", "ico-orange", "Matches", String(matchNames.length), "matches", false)
+      html += item("users", "ico-orange", "Matches", String(matchNames.length), "matches", false)
             + item("heart", "ico-gold", "Likes", String(likersCount()), "liked", false)
             + item("compass", "ico-green", "Discover", "Explore", "discover", false)
             + item("usercheck", "ico-pink", "My profile", "Edit", "profile", false);
     }
     bar.innerHTML = html;
+    injectIcos(bar);
     Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage]"), function(b){
       b.addEventListener("click", function(){ showPage(b.getAttribute("data-barpage")); });
-    });
-    Array.prototype.forEach.call(bar.querySelectorAll("[data-notifdrop]"), function(b){
-      b.addEventListener("click", function(){ toggleNotifDropdown(); });
     });
     if (!updateDashBar._docBound) {
       updateDashBar._docBound = true;
       document.addEventListener("click", function(e){
         var dd = $("notifDropdownEl"); if (!dd || dd.hidden) return;
-        if (e.target.closest && (e.target.closest("#notifDropdownEl") || e.target.closest('[data-notifdrop="1"]'))) return;
+        if (e.target.closest && (e.target.closest("#notifDropdownEl") || e.target.closest("#topNotifBtn"))) return;
         dd.hidden = true;
       });
-      document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeNotifDropdown(); });
     }
   }
+
   function renderDashboard(){
     var r = ROLES[role];
     if (!r.isMale && !r.isFemale) return;
@@ -3097,7 +3137,6 @@
     stats += statCard("users", "ico-pink", matchNames.length, "Matches");
     if (r.isFemale || role === "male_premium") stats += statCard("heart", "ico-orange", likersCount(), "Likes received");
     stats += statCard("compass", "ico-green", allProfilesForRole().length, "People to discover");
-    stats += statCard("bell", "ico-violet", un, "Unread notifications");
     stats += statCard("usercheck", "ico-green", comp.pct + "%", "Profile complete");
     $("dashStatsEl").innerHTML = stats;
     updateDashBar();
@@ -4189,6 +4228,10 @@
   }
   var menuBtnHero = document.getElementById("menuBtnHero");
   if (menuBtnHero) menuBtnHero.addEventListener("click", function(ev){ ev.stopPropagation(); toggleMenu(menuBtnHero); });
+  var topMsgBtn = $("topMsgBtn");
+  if (topMsgBtn) topMsgBtn.addEventListener("click", function(e){ e.stopPropagation(); if (role === "anonymous") return; closeNotifDropdown(); showPage("matches"); });
+  var topNotifBtn = $("topNotifBtn");
+  if (topNotifBtn) topNotifBtn.addEventListener("click", function(e){ e.stopPropagation(); if (role === "anonymous") return; toggleNotifDropdown(); });
   document.addEventListener("click", function(ev){
     if (!menuPanelEl || menuPanelEl.hidden) return;
     if (menuPanelEl.contains(ev.target)) {
