@@ -175,10 +175,13 @@
   .hero p { margin:0; max-width:660px; line-height:1.55; }
   .grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start; }
   @media (max-width:880px) { .grid2 { grid-template-columns:1fr; } }
-  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,320px)); gap:14px; align-items:start; }
-  .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(248px,320px)); gap:14px; }
-  .page-dashboard .profile-card { position: static !important; min-width: 0 !important; }
-  .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; }
+  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,300px)); gap:14px; align-items:start; justify-content:start; }
+  .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(240px,300px)); gap:14px; align-items:start; justify-content:start; }
+  .page-dashboard .profile-card { position: static !important; min-width: 0 !important; width:100%; max-width:320px; }
+  .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; width:100%; max-width:320px; }
+  #page-dashboard .profile-card, #page-discover .profile-card, #page-liked .profile-card { position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; opacity:1 !important; display:block !important; visibility:visible !important; }
+  .page-dashboard .section-head { align-items:center; }
+  .page-dashboard .section-head h3 { margin:0; display:flex; align-items:center; gap:8px; }
   .avatar-band { height:110px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; font-weight:600; }
   .avatar-mini { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px; flex:none; }
   .profile-body { padding:12px 14px 14px; }
@@ -1608,6 +1611,8 @@
     <div id="dashBestEl" class="profile-grid"></div>
     <div class="section-head"><h3><span class="sec-ico ico-gold" data-ico="heart"></span>Featured profiles</h3></div>
     <div id="dashFeaturedEl" class="profile-grid"></div>
+    <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="users"></span>More people</h3><button type="button" class="btn btn-ghost btn-small" data-goto="discover">See all</button></div>
+    <div id="dashMoreEl" class="profile-grid"></div>
     <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="bell"></span>Latest notifications</h3><button type="button" class="btn btn-ghost btn-small" data-goto="notifications">See all</button></div>
     <div class="card" id="dashNotifEl"></div>
   </section>
@@ -2360,7 +2365,13 @@
     if (page === "forgot") { var fw = $("forgotWrapEl"), fs = $("forgotSentEl"), fe = $("forgotErrorEl"); if (fw) fw.hidden = false; if (fs) fs.hidden = true; if (fe) fe.textContent = ""; }
     if (page === "reset") { var rw = $("resetWrapEl"), rd = $("resetDoneEl"), re = $("resetErrorEl"), rem = $("resetEmailInput"); if (rw) rw.hidden = false; if (rd) rd.hidden = true; if (re) re.textContent = ""; if (rem && demoResetEmail) rem.value = demoResetEmail; }
     if (SESSION_RESTORING) return; // cached role is only for hiding guest UI; wait for token verification before loading data
-    if (page === "dashboard") { renderDashboard(); loadDiscover(); if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers(); loadNotifications().then(function(){ updateNotifBadge(); if (currentPage === "dashboard") renderDashboard(); }); }
+        if (page === "dashboard") {
+          renderDashboard();
+          loadDiscover().then(function(){ if (currentPage === "dashboard") renderDashboard(); });
+          if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers().then(function(){ if (currentPage === "dashboard") renderDashboard(); });
+          loadNotifications().then(function(){ updateNotifBadge(); if (currentPage === "dashboard") renderDashboard(); });
+          loadMatches().then(function(){ if (currentPage === "dashboard") renderDashboard(); });
+        }
     if (page === "notifications") { renderNotifications(); loadNotifications().then(function(){ renderNotifications(); updateNotifBadge(); }); }
     if (page === "settings") renderSettings();
     if (page === "discover") { renderDiscover(); loadDiscover().then(function(){ if (currentPage === "discover") renderDiscover(); }); }
@@ -2793,7 +2804,25 @@
   function featuredProfilesFor(n, excludeNames){
     var list = allProfilesForRole().filter(function(p){ return p.featured && !passedNames[p.name]; });
     if (excludeNames) list = list.filter(function(p){ return excludeNames.indexOf(p.name) < 0; });
-    list.sort(function(a, b){ return scoreMatch(b) - scoreMatch(a); });
+    // Fallback: if no featured profiles exist, show top discover profiles.
+    if (!list.length) {
+      list = allProfilesForRole().filter(function(p){ return !passedNames[p.name] && !likedNames[p.name] && matchNames.indexOf(p.name) < 0; });
+      if (excludeNames) list = list.filter(function(p){ return excludeNames.indexOf(p.name) < 0; });
+    }
+    list.sort(function(a, b){ return scoreMatch(b) - scoreMatch(a) || (a.name < b.name ? -1 : 1); });
+    return list.slice(0, n);
+  }
+  function moreProfilesFor(n, excludeNames){
+    var ex = {};
+    (excludeNames || []).forEach(function(name){ ex[name] = true; });
+    var list = allProfilesForRole().filter(function(p){
+      return !passedNames[p.name] && !ex[p.name] && matchNames.indexOf(p.name) < 0;
+    });
+    list.sort(function(a, b){
+      var al = likedNames[a.name] ? 1 : 0;
+      var bl = likedNames[b.name] ? 1 : 0;
+      return al - bl || scoreMatch(b) - scoreMatch(a) || (a.name < b.name ? -1 : 1);
+    });
     return list.slice(0, n);
   }
   function likersCount(){
@@ -2987,11 +3016,13 @@
     var r = ROLES[role];
     if (!r.isMale && !r.isFemale) return;
     $("dashHelloEl").textContent = "Welcome back, " + userName;
+    var totalPeople = allProfilesForRole().length;
     var bits = [];
     if (r.isFemale) bits.push("Free Forever");
     else if (r.isMale) bits.push((PACKAGES[r.packageCode] || PACKAGES.bronze).name + " package");
     bits.push(matchNames.length + (matchNames.length === 1 ? " match" : " matches"));
-    $("dashSubEl").textContent = bits.join(" · ");
+    if (totalPeople) bits.push(totalPeople + " people to discover");
+    $("dashSubEl").textContent = bits.join(" • ");
     var comp = profileCompleteness();
     var un = unreadNotifCount();
     var stats = "";
@@ -3008,16 +3039,23 @@
     updateDashBar();
     var prompts = "";
     if (r.isMale && role !== "male_premium") prompts += '<div class="card act-card" style="border-color:var(--primary);"><span class="act-ico ico-gold">' + icoSvg("pack") + '</span><div class="act-card-body"><div class="act-card-title">Upgrade your package</div><div class="act-card-sub">More likes and messages every month</div></div><button type="button" class="btn btn-primary btn-small" data-goto="package">View packages</button></div>';
-    if (comp.pct < 100) prompts += '<div class="card act-card"><span class="act-ico ico-green">' + icoSvg("usercheck") + '</span><div class="act-card-body"><div class="act-card-title">Complete your profile · ' + comp.pct + '%</div><div class="act-card-sub">Add the missing details to finish your profile</div></div><button type="button" class="btn btn-ghost btn-small" data-goto="profile">Edit profile</button></div>';
+    if (comp.pct < 100) prompts += '<div class="card act-card"><span class="act-ico ico-green">' + icoSvg("usercheck") + '</span><div class="act-card-body"><div class="act-card-title">Complete your profile - ' + comp.pct + '%</div><div class="act-card-sub">Add the missing details to finish your profile</div></div><button type="button" class="btn btn-ghost btn-small" data-goto="profile">Edit profile</button></div>';
     $("dashPromptEl").innerHTML = prompts;
-    var best = bestMatchesFor(3);
-    $("dashBestEl").innerHTML = best.map(function(p){ return profileCardHtml(p, "dash", scoreMatch(p)); }).join("") || "<p class='muted'>No suggestions right now.</p>";
+    var best = bestMatchesFor(6);
+    $("dashBestEl").innerHTML = best.length ? best.map(function(p){ return profileCardHtml(p, "dash", scoreMatch(p)); }).join("") : "<p class='muted'>No suggestions right now. Open Discover to see all profiles.</p>";
     bindCardButtons($("dashBestEl"));
     var bestNames = best.map(function(p){ return p.name; });
-    var feat = featuredProfilesFor(3, bestNames);
-    $("dashFeaturedEl").innerHTML = feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") || "<p class='muted'>No featured profiles.</p>";
+    var feat = featuredProfilesFor(8, bestNames);
+    $("dashFeaturedEl").innerHTML = feat.length ? feat.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>No featured profiles yet.</p>";
     bindCardButtons($("dashFeaturedEl"));
-    var nw = $("dashNotifEl");
+    var moreExclude = bestNames.concat(feat.map(function(p){ return p.name; }));
+    var more = moreProfilesFor(24, moreExclude);
+    var moreEl = $("dashMoreEl");
+    if (moreEl) {
+      moreEl.innerHTML = more.length ? more.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>" + (totalPeople ? "You have seen all available profiles here. Open Discover for filters." : "Loading profiles...") + "</p>";
+      bindCardButtons(moreEl);
+    }
+        var nw = $("dashNotifEl");
     nw.innerHTML = S.notifs.length ? S.notifs.slice(0, 3).map(function(n){ return notifItemHtml(n, true); }).join("") : "<p class='muted'>No notifications yet.</p>";
     Array.prototype.forEach.call(document.querySelectorAll("#dashNotifEl [data-notif-id]"), function(row){
       row.addEventListener("click", function(){
@@ -3107,13 +3145,18 @@
   }
   function renderMatches(){
     var list = $("matchesListEl");
-    $("noMatchesEl").hidden = S.matches.length > 0;
-    list.innerHTML = S.matches.map(function(m){
+    var count = (S.matches || []).length;
+    $("noMatchesEl").hidden = count > 0;
+    $("noMatchesEl").textContent = count ? "" : "No matches yet. Like people in Discover - when they like you back, you can message here.";
+    var sub = document.querySelector("#page-matches p.muted");
+    if (sub) sub.textContent = count ? ("You have " + count + (count === 1 ? " match" : " matches") + ". Messaging opens after a mutual like.") : "Messaging opens after a mutual like.";
+    list.innerHTML = (S.matches || []).map(function(m){
       var p = m.profile;
+      var photo = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : esc(initials(p.name));
       return '<button type="button" class="match-item' + (openChatName===p.name ? " open" : "") + '" data-chat="' + esc(p.name) + '">' +
-        '<span class="avatar-mini" style="background:hsl(' + nameHue(p.name) + ',65%,48%);">' + ((p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : esc(initials(p.name))) + "</span>" +
-        "<span style='min-width:0;'><strong>" + esc(p.name) + ", " + esc(p.age) + "</strong>" + (m.unread ? ' <span class="badge badge-free">' + m.unread + " new</span>" : "") + "<br>" +
-        "<span class='muted' style='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;'>" + esc(m.lastText || "Say hello") + "</span>" +
+        '<span class="avatar-mini" style="background:hsl(' + nameHue(p.name) + ',65%,48%);">' + photo + "</span>" +
+        "<span style='min-width:0;flex:1;'><strong>" + esc(p.name) + ", " + esc(p.age) + "</strong>" + (m.unread ? ' <span class="badge badge-free">' + m.unread + " new</span>" : "") + "<br>" +
+        "<span class='muted' style='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;'>" + esc(m.lastText || "Say hello") + "</span>" +
         "<span class='muted'>" + esc(flagEmoji(p.country) + " " + countryName(p.country)) + "</span></span></button>";
     }).join("");
     Array.prototype.forEach.call(list.querySelectorAll("[data-chat]"), function(b){
