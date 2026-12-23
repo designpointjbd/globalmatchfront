@@ -182,7 +182,7 @@
   .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,300px)); gap:14px; align-items:center; justify-content:center; }
   .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(240px,300px)); gap:14px; align-items:center; justify-content:center; }
   .page-dashboard .profile-card { position: static !important; min-width: 0 !important; width:100%; max-width:320px; }
-  .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; width:100%; max-width:320px; min-height: 300px; display: flex; flex-direction: column; }
+  .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; width:100%; max-width:320px; }
   #page-dashboard .profile-card, #page-discover .profile-card, #page-liked .profile-card { position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; opacity:1 !important; display:block !important; visibility:visible !important; }
   .page-dashboard .section-head { align-items:center; }
   .page-dashboard .section-head h3 { margin:0; display:flex; align-items:center; gap:8px; }
@@ -718,6 +718,38 @@
   html.gm-has-session .menu-btn.hero-menu.idle { opacity:1; }
   html:not(.gm-has-session) .menu-btn.hero-menu .menu-user-avatar { display:none; }
   .profile-card.featured { border-color:#e11d63; background:#ffeeef; box-shadow:0 4px 12px rgba(225,29,99,.25); }
+  /* Modern search form (dashboard quick-search + Discover filters) */
+  .search-form{border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 5%,var(--surface)),var(--surface));border-radius:20px;padding:18px;}
+  .search-form-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .search-form-head h3{margin:0;font-size:19px;}
+  .search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:start;}
+  .sf-field{min-width:0;}
+  .sf-field>label:not(.sf-check-row),.sf-label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 7px;}
+  .sf-field .input,.sf-field .select{border-radius:12px;padding:11px 12px;background:var(--surface);}
+  .sf-field .input:focus,.sf-field .select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent);}
+  .sf-wide{grid-column:span 2;}
+  @media (max-width:640px){.sf-wide{grid-column:span 1;}}
+  .sf-check-row{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px;cursor:pointer;padding:9px 2px 2px;}
+  input.sf-check{appearance:none;-webkit-appearance:none;width:44px;height:24px;flex:none;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0;border:0;}
+  input.sf-check::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s;}
+  input.sf-check:checked{background:var(--primary);}
+  input.sf-check:checked::after{transform:translateX(20px);}
+  .search-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  .btn-search{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14.5px;box-shadow:0 6px 16px rgba(225,29,99,.28);}
+  .btn-search svg{width:16px;height:16px;}
+  .btn-search:hover{filter:brightness(1.06);}
+  /* Dual age range slider */
+  .age-range-head{display:flex;justify-content:space-between;align-items:baseline;}
+  .age-range-val{font-weight:800;color:var(--primary);font-size:14px;}
+  .age-slider-wrap{position:relative;height:30px;margin-top:2px;}
+  .age-slider-track{position:absolute;left:0;right:0;top:50%;height:6px;transform:translateY(-50%);border-radius:999px;background:var(--line);}
+  .age-slider-fill{position:absolute;top:50%;height:6px;transform:translateY(-50%);border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--accent));}
+  .age-range-input{position:absolute;inset:0;width:100%;height:30px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;pointer-events:none;z-index:3;}
+  .age-range-input:last-child{z-index:4;}
+  .age-range-input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid var(--primary);box-shadow:0 2px 8px rgba(40,0,20,.25);cursor:grab;}
+  .age-range-input::-moz-range-thumb{pointer-events:auto;width:19px;height:19px;border-radius:50%;background:#fff;border:2px solid var(--primary);box-shadow:0 2px 8px rgba(40,0,20,.25);cursor:grab;}
+  .age-range-input::-moz-range-track{background:transparent;}
+  .age-range-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:600;}
   @media (max-width:640px){ .top-head-actions{right:58px;gap:6px;} .top-icon-btn{width:38px;height:38px;} }
   .menu-panel { position:fixed; z-index:85; width:max-content; max-width:calc(100vw - 16px); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 40px rgba(40,0,20,.28); padding:8px; display:flex; flex-direction:column; gap:2px; }
   .menu-panel[hidden] { display:none; }
@@ -1594,27 +1626,37 @@
     <h2 style="margin:4px 0 4px;">Discover people</h2>
     <p class="muted" id="discoverSubEl" style="margin:0 0 10px;"></p>
     <div id="discoverBannerEl"></div>
-    <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
-      <div style="min-width:200px;flex:1;">
-        <label class="label" for="filterCountrySelect" style="margin-top:0;">Country</label>
-        <select id="filterCountrySelect" class="select"></select>
+    <div class="card search-form" style="margin-bottom:14px;">
+      <div class="search-grid">
+        <div class="sf-field">
+          <label for="filterCountrySelect">Country</label>
+          <select id="filterCountrySelect" class="select"></select>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="sameCountryInput"> My country only</label>
+        </div>
+        <div class="sf-field sf-wide">
+          <label for="searchInput">Search name or city</label>
+          <input id="searchInput" class="input" placeholder="e.g. Ayesha, London…" autocomplete="off" name="discover-search">
+        </div>
+        <div class="sf-field age-range">
+          <div class="age-range-head"><label class="sf-label" for="filterAgeMin" style="margin:0;">Age range</label><span class="age-range-val"><span class="age-min-val">18</span> – <span class="age-max-val">35</span> yrs</span></div>
+          <div class="age-slider-wrap">
+            <div class="age-slider-track"></div>
+            <div class="age-slider-fill"></div>
+            <input type="range" class="age-range-input" id="filterAgeMin" min="18" max="99" step="1" value="18" aria-label="Minimum age">
+            <input type="range" class="age-range-input" id="filterAgeMax" min="18" max="99" step="1" value="35" aria-label="Maximum age">
+          </div>
+          <div class="age-range-scale"><span>18</span><span>99</span></div>
+        </div>
+        <div class="sf-field">
+          <span class="sf-label">More filters</span>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="filterVerifiedInput"> Verified only</label>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="filterOnlineInput"> Online now</label>
+        </div>
       </div>
-      <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="sameCountryInput"> My country only</label>
-      <div style="min-width:190px;flex:1;">
-        <label class="label" for="searchInput" style="margin-top:0;">Search name or city</label>
-        <input id="searchInput" class="input" placeholder="Search by name" autocomplete="off" name="discover-search">
+      <div class="search-actions">
+        <button type="button" class="btn btn-ghost btn-small" id="clearFiltersBtn">Clear filters</button>
+        <span class="muted" style="font-size:13px;">Results update as you type</span>
       </div>
-      <div style="min-width:130px;flex:1;">
-        <label class="label" for="filterAgeMin" style="margin-top:0;">Age from</label>
-        <select id="filterAgeMin" class="select"><option value="18">18</option><option value="21">21</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option></select>
-      </div>
-      <div style="min-width:130px;flex:1;">
-        <label class="label" for="filterAgeMax" style="margin-top:0;">Age to</label>
-        <select id="filterAgeMax" class="select"><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option><option value="99" selected>99</option></select>
-      </div>
-      <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="filterVerifiedInput"> Verified only</label>
-      <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="filterOnlineInput"> Online now</label>
-      <button type="button" class="btn btn-ghost btn-small" id="clearFiltersBtn">Clear filters</button>
     </div>
     <p id="discoverCountEl" class="muted" style="margin:0 0 10px;"></p>
     <div id="profilesGridEl" class="profile-grid"></div>
@@ -1745,35 +1787,43 @@
 
     <div id="dashPromptEl"></div>
 
-    <div class="card" style="margin:0 0 14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+    <div class="card search-form" style="margin:0 0 14px;">
+      <div class="search-form-head">
         <div>
-          <h3 style="margin:0;">Find people</h3>
+          <h3>Find people</h3>
           <p class="muted" id="dashDiscoverSubEl" style="margin:4px 0 0;">Quick search — results open on the Discover page, where you can fine-tune filters.</p>
         </div>
-        <button type="button" class="btn btn-ghost btn-small" id="dashClearFiltersBtn">Reset form</button><button type="button" class="btn btn-primary btn-small" id="dashSearchBtn" style="margin-left:10px;">Search</button>
       </div>
       <div id="dashDiscoverBannerEl"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
-        <div style="min-width:200px;flex:1;">
-          <label class="label" for="dashFilterCountrySelect" style="margin-top:0;">Country</label>
+      <div class="search-grid">
+        <div class="sf-field">
+          <label for="dashFilterCountrySelect">Country</label>
           <select id="dashFilterCountrySelect" class="select"></select>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="dashSameCountryInput"> My country only</label>
         </div>
-        <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="dashSameCountryInput"> My country only</label>
-        <div style="min-width:190px;flex:1;">
-          <label class="label" for="dashSearchInput" style="margin-top:0;">Search name or city</label>
-          <input id="dashSearchInput" class="input" placeholder="Search by name" autocomplete="off" name="dash-search">
+        <div class="sf-field sf-wide">
+          <label for="dashSearchInput">Search name or city</label>
+          <input id="dashSearchInput" class="input" placeholder="e.g. Ayesha, London…" autocomplete="off" name="dash-search">
         </div>
-        <div style="min-width:130px;flex:1;">
-          <label class="label" for="dashFilterAgeMin" style="margin-top:0;">Age from</label>
-          <select id="dashFilterAgeMin" class="select"><option value="18">18</option><option value="21">21</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option></select>
+        <div class="sf-field age-range">
+          <div class="age-range-head"><label class="sf-label" for="dashFilterAgeMin" style="margin:0;">Age range</label><span class="age-range-val"><span class="age-min-val">18</span> – <span class="age-max-val">35</span> yrs</span></div>
+          <div class="age-slider-wrap">
+            <div class="age-slider-track"></div>
+            <div class="age-slider-fill"></div>
+            <input type="range" class="age-range-input" id="dashFilterAgeMin" min="18" max="99" step="1" value="18" aria-label="Minimum age">
+            <input type="range" class="age-range-input" id="dashFilterAgeMax" min="18" max="99" step="1" value="35" aria-label="Maximum age">
+          </div>
+          <div class="age-range-scale"><span>18</span><span>99</span></div>
         </div>
-        <div style="min-width:130px;flex:1;">
-          <label class="label" for="dashFilterAgeMax" style="margin-top:0;">Age to</label>
-          <select id="dashFilterAgeMax" class="select"><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option><option value="99" selected>99</option></select>
+        <div class="sf-field">
+          <span class="sf-label">More filters</span>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="dashFilterVerifiedInput"> Verified only</label>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="dashFilterOnlineInput"> Online now</label>
         </div>
-        <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="dashFilterVerifiedInput"> Verified only</label>
-        <label style="display:flex;gap:6px;align-items:center;font-weight:500;"><input type="checkbox" id="dashFilterOnlineInput"> Online now</label>
+      </div>
+      <div class="search-actions">
+        <button type="button" class="btn btn-ghost btn-small" id="dashClearFiltersBtn">Reset form</button>
+        <button type="button" class="btn-search" id="dashSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>Search people</button>
       </div>
       <p id="dashDiscoverCountEl" class="muted" style="margin:10px 0 0;"></p>
     </div>
@@ -3957,6 +4007,37 @@
     });
     $("genderFemalePill").addEventListener("click", function(){ setGender("female"); });
     $("genderMalePill").addEventListener("click", function(){ setGender("male"); });
+    var syncAgeRange = function(minEl, maxEl){
+      if (!minEl || !maxEl) return;
+      var wrap = minEl.closest ? minEl.closest(".age-range") : null;
+      var mn = parseInt(minEl.value, 10) || 18, mx = parseInt(maxEl.value, 10) || 35;
+      if (wrap) {
+        var fill = wrap.querySelector(".age-slider-fill");
+        if (fill) { fill.style.left = (((mn - 18) / 81) * 100) + "%"; fill.style.width = (((mx - mn) / 81) * 100) + "%"; }
+        var lv = wrap.querySelector(".age-min-val"), hv = wrap.querySelector(".age-max-val");
+        if (lv) lv.textContent = mn;
+        if (hv) hv.textContent = mx;
+      }
+    };
+    var bindAgeRange = function(minId, maxId, onChange){
+      var mnEl = $(minId), mxEl = $(maxId);
+      if (!mnEl || !mxEl) return;
+      mnEl.addEventListener("input", function(){
+        var a = parseInt(mnEl.value, 10) || 18, b = parseInt(mxEl.value, 10) || 35;
+        if (a >= b) { a = Math.max(18, b - 1); mnEl.value = a; }
+        syncAgeRange(mnEl, mxEl);
+        if (onChange) onChange();
+      });
+      mxEl.addEventListener("input", function(){
+        var a = parseInt(mnEl.value, 10) || 18, b = parseInt(mxEl.value, 10) || 35;
+        if (b <= a) { b = Math.min(99, a + 1); mxEl.value = b; }
+        syncAgeRange(mnEl, mxEl);
+        if (onChange) onChange();
+      });
+      syncAgeRange(mnEl, mxEl);
+    };
+    bindAgeRange("dashFilterAgeMin", "dashFilterAgeMax", null);
+    bindAgeRange("filterAgeMin", "filterAgeMax", function(){ renderDiscover(); });
     function bindDiscoverFilters(prefix){
       var P = prefix || "";
       var id = function(name){ return P ? (P + name.charAt(0).toUpperCase() + name.slice(1)) : name; };
@@ -3971,9 +4052,10 @@
         var b=$(id("sameCountryInput")); if(b) b.checked=false;
         var c=$(id("searchInput")); if(c) c.value="";
         var d=$(id("filterAgeMin")); if(d) d.value="18";
-        var e=$(id("filterAgeMax")); if(e) e.value="99";
+        var e=$(id("filterAgeMax")); if(e) e.value="35";
         var f=$(id("filterVerifiedInput")); if(f) f.checked=false;
         var g=$(id("filterOnlineInput")); if(g) g.checked=false;
+        syncAgeRange($(id("filterAgeMin")), $(id("filterAgeMax")));
         renderDiscover();
       });
     }
@@ -3991,6 +4073,7 @@
       copyVal("dashFilterAgeMax", "filterAgeMax");
       copyChk("dashFilterVerifiedInput", "filterVerifiedInput");
       copyChk("dashFilterOnlineInput", "filterOnlineInput");
+      syncAgeRange($("filterAgeMin"), $("filterAgeMax"));
       showPage("discover");
     });
     var dashResetBtn = $("dashClearFiltersBtn");
@@ -4001,9 +4084,10 @@
       setChk("dashSameCountryInput", false);
       setVal("dashSearchInput", "");
       setVal("dashFilterAgeMin", "18");
-      setVal("dashFilterAgeMax", "99");
+      setVal("dashFilterAgeMax", "35");
       setChk("dashFilterVerifiedInput", false);
       setChk("dashFilterOnlineInput", false);
+      syncAgeRange($("dashFilterAgeMin"), $("dashFilterAgeMax"));
       toast("Form reset.");
     });
     var chatSendBtn = $("chatSendBtn");
