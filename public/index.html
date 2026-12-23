@@ -1626,12 +1626,12 @@
 
   <!-- DASHBOARD (logged-in member roles) -->
   <section id="page-dashboard" hidden>
-    <div class="dash-head">
-      <div><h2 id="dashHelloEl">Welcome back</h2><p class="dash-sub" id="dashSubEl"></p></div>
+    <div class="dash-head" id="dashHeadEl" style="display:none;">
+      <div><h2 id="dashHelloEl">Dashboard</h2><p class="dash-sub" id="dashSubEl"></p></div>
       <button type="button" class="btn btn-ghost btn-small" data-goto="settings"><span class="btn-ico" data-ico="settings"></span>Settings</button>
     </div>
 
-    <div id="dashStatsEl" class="card" style="margin:0 0 12px;"></div>
+    <div id="dashStatsEl" class="card" style="margin:0 0 12px;display:none;"></div>
 
     <div id="dashNotifRowEl" class="card" style="margin:0 0 12px; display:none;"></div>
 
@@ -1670,6 +1670,10 @@
       <p id="dashDiscoverCountEl" class="muted" style="margin:10px 0 0;"></p>
     </div>
 
+    <div class="section-head"><h3><span class="sec-ico ico-green" data-ico="compass"></span>Search results</h3></div>
+    <div id="dashProfilesGridEl" class="profile-grid"></div>
+    <p id="dashNoProfilesEl" class="muted" hidden>No profiles match your filters.</p>
+
     <div class="section-head"><h3><span class="sec-ico ico-gold" data-ico="heart"></span>Featured Profiles</h3></div>
     <div id="dashFeaturedEl" class="profile-grid"></div>
 
@@ -1678,10 +1682,6 @@
 
     <div class="section-head"><h3><span class="sec-ico ico-pink" data-ico="star"></span>Random Profiles</h3></div>
     <div id="dashRandomEl" class="profile-grid"></div>
-
-    <div class="section-head"><h3><span class="sec-ico ico-green" data-ico="compass"></span>Search results</h3></div>
-    <div id="dashProfilesGridEl" class="profile-grid"></div>
-    <p id="dashNoProfilesEl" class="muted" hidden>No profiles match your filters.</p>
   </section>
 
   <!-- NOTIFICATIONS (logged-in member roles) -->
@@ -3147,8 +3147,7 @@
     } else {
       html += item("users", "ico-orange", "Matches", String(matchNames.length), "matches", false)
             + item("heart", "ico-gold", "Likes", String(likersCount()), "liked", false)
-            + item("compass", "ico-green", "Discover", "Explore", "discover", false)
-            + item("usercheck", "ico-pink", "My profile", "Edit", "profile", false);
+            + '<div class="qb-item" style="cursor:default;"><span class="qb-ico ico-violet">' + icoSvg("send") + '</span><span class="qb-text"><span class="qb-label">Sent Likes</span><span class="qb-value">' + esc(String(sentLikesCount())) + '</span></span></div>';
     }
     bar.innerHTML = html;
     hydrateInlineIcons(bar);
@@ -3168,30 +3167,14 @@
   function renderDashboard(){
     var r = ROLES[role];
     if (!r.isMale && !r.isFemale) return;
-    $("dashHelloEl").textContent = "Welcome back, " + userName;
-    var totalPeople = allProfilesForRole().length;
-    var bits = [];
-    if (r.isFemale) bits.push("Free Forever");
-    else if (r.isMale) bits.push((PACKAGES[r.packageCode] || PACKAGES.bronze).name + " package");
-    bits.push(matchNames.length + (matchNames.length === 1 ? " match" : " matches"));
-    if (totalPeople) bits.push(totalPeople + " people to discover");
-    $("dashSubEl").textContent = bits.join(" • ");
+    // Welcome message is shown as a fading notification row (not permanent heading)
+    $("dashHelloEl").textContent = "Dashboard";
+    $("dashSubEl").textContent = "";
     var comp = profileCompleteness();
-    var un = unreadNotifCount();
     var newest = allProfilesForRole().slice().sort(function(a,b){ return String(b.id||"").localeCompare(String(a.id||"")); });
     var random = allProfilesForRole().slice().sort(function(a,b){ return ((a.name||"").length + (a.id||0)) % 7 - ((b.name||"").length + (b.id||0)) % 7; });
-    // Top summary row (replaces big stats)
     var dashBar = $("dashStatsEl");
-    if (dashBar) {
-      dashBar.className = "card";
-      dashBar.style.margin = "0 0 14px";
-      dashBar.innerHTML = '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">'
-        + '<button type="button" class="btn btn-ghost btn-small" data-goto="matches" style="padding:8px 10px;"><strong>Matches</strong> <span class="muted" style="margin-left:6px;">' + matchNames.length + '</span></button>'
-        + '<button type="button" class="btn btn-ghost btn-small" data-goto="liked" style="padding:8px 10px;"><strong>Likes</strong> <span class="muted" style="margin-left:6px;">' + likersCount() + '</span></button>'
-        + '<span style="display:inline-flex;align-items:center;gap:6px;padding:8px 10px;"><strong>Sent Likes</strong> <span class="muted">' + sentLikesCount() + '</span></span>'
-        + '</div>';
-      Array.prototype.forEach.call(dashBar.querySelectorAll("[data-goto]"), function(b){ b.addEventListener("click", function(){ showPage(b.getAttribute("data-goto")); }); });
-    }
+    if (dashBar) { dashBar.innerHTML = ""; dashBar.style.display = "none"; }
     updateDashBar();
     var prompts = "";
     if (shouldShowUpgradePrompt()) {
@@ -3208,21 +3191,21 @@
     }
     if (comp.pct < 100) prompts += '<div class="card act-card"><span class="act-ico ico-green">' + icoSvg("usercheck") + '</span><div class="act-card-body"><div class="act-card-title">Complete your profile - ' + comp.pct + '%</div><div class="act-card-sub">Add the missing details to finish your profile</div></div><button type="button" class="btn btn-ghost btn-small" data-goto="profile">Edit profile</button></div>';
     $("dashPromptEl").innerHTML = prompts;
-    // 1-row notifications (latest unread/new) that fades/closes
+    // 1-row welcome/notification that fades/closes
     var notifRow = $("dashNotifRowEl");
     if (notifRow) {
-      var latest = (S.notifs || []).find(function(n){ return n && n.unread; }) || (S.notifs || [])[0];
-      if (latest && notifRow._dismissedId !== latest.id) {
+      var latest = (S.notifs || []).find(function(n){ return n && n.unread; }) || null;
+      var msg = latest ? (latest.html || "New notification") : ("Welcome back, " + esc(userName || "there"));
+      var id = latest ? ("notif:" + latest.id) : ("welcome:" + (userName || "user"));
+      if (notifRow._dismissedId !== id) {
         notifRow.style.display = "";
         notifRow.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;">'
-          + '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong style="margin-right:8px;">Notification</strong><span>' + (latest.html || "New notification") + '</span></div>'
+          + '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong style="margin-right:8px;">' + (latest ? 'Notification' : 'Welcome') + '</strong><span>' + msg + '</span></div>'
           + '<button type="button" class="btn btn-ghost btn-small" id="dashNotifCloseBtn">Close</button></div>';
         var closeBtn = $("dashNotifCloseBtn");
-        if (closeBtn) closeBtn.addEventListener("click", function(){ notifRow._dismissedId = latest.id; notifRow.style.display = "none"; if (notifRow._timer) clearTimeout(notifRow._timer); });
+        if (closeBtn) closeBtn.addEventListener("click", function(){ notifRow._dismissedId = id; notifRow.style.display = "none"; if (notifRow._timer) clearTimeout(notifRow._timer); });
         if (notifRow._timer) clearTimeout(notifRow._timer);
-        notifRow._timer = setTimeout(function(){ notifRow._dismissedId = latest.id; notifRow.style.display = "none"; notifRow.style.opacity = ""; }, 5000);
-      } else if (!latest) {
-        notifRow.style.display = "none";
+        notifRow._timer = setTimeout(function(){ notifRow._dismissedId = id; notifRow.style.display = "none"; }, 5000);
       }
     }
 
@@ -3761,35 +3744,26 @@
     $("genderMalePill").addEventListener("click", function(){ setGender("male"); });
     function bindDiscoverFilters(prefix){
       var P = prefix || "";
-      var fc = $(P+"filterCountrySelect"); if (fc) fc.addEventListener("change", renderDiscover);
-      var sc = $(P+"sameCountryInput"); if (sc) sc.addEventListener("change", renderDiscover);
-      var si = $(P+"searchInput"); if (si) si.addEventListener("input", renderDiscover);
-      ["filterAgeMin","filterAgeMax"].forEach(function(id){ var el=$(P+id); if (el) el.addEventListener("change", renderDiscover); });
-      var vf = $(P+"filterVerifiedInput"); if (vf) vf.addEventListener("change", renderDiscover);
-      var on = $(P+"filterOnlineInput"); if (on) on.addEventListener("change", renderDiscover);
-      var clr = $(P+"clearFiltersBtn"); if (clr) clr.addEventListener("click", function(){
-        var a=$(P+"filterCountrySelect"); if(a) a.value="";
-        var b=$(P+"sameCountryInput"); if(b) b.checked=false;
-        var c=$(P+"searchInput"); if(c) c.value="";
-        var d=$(P+"filterAgeMin"); if(d) d.value="18";
-        var e=$(P+"filterAgeMax"); if(e) e.value="99";
-        var f=$(P+"filterVerifiedInput"); if(f) f.checked=false;
-        var g=$(P+"filterOnlineInput"); if(g) g.checked=false;
+      var id = function(name){ return P ? (P + name.charAt(0).toUpperCase() + name.slice(1)) : name; };
+      var fc = $(id("filterCountrySelect")); if (fc) fc.addEventListener("change", renderDiscover);
+      var sc = $(id("sameCountryInput")); if (sc) sc.addEventListener("change", renderDiscover);
+      var si = $(id("searchInput")); if (si) si.addEventListener("input", renderDiscover);
+      ["filterAgeMin","filterAgeMax"].forEach(function(name){ var el=$(id(name)); if (el) el.addEventListener("change", renderDiscover); });
+      var vf = $(id("filterVerifiedInput")); if (vf) vf.addEventListener("change", renderDiscover);
+      var on = $(id("filterOnlineInput")); if (on) on.addEventListener("change", renderDiscover);
+      var clr = $(id("clearFiltersBtn")); if (clr) clr.addEventListener("click", function(){
+        var a=$(id("filterCountrySelect")); if(a) a.value="";
+        var b=$(id("sameCountryInput")); if(b) b.checked=false;
+        var c=$(id("searchInput")); if(c) c.value="";
+        var d=$(id("filterAgeMin")); if(d) d.value="18";
+        var e=$(id("filterAgeMax")); if(e) e.value="99";
+        var f=$(id("filterVerifiedInput")); if(f) f.checked=false;
+        var g=$(id("filterOnlineInput")); if(g) g.checked=false;
         renderDiscover();
       });
     }
     bindDiscoverFilters("");
     bindDiscoverFilters("dash");
-    var dashClr = $("dashClearFiltersBtn"); if (dashClr) dashClr.addEventListener("click", function(){
-      var a=$("dashFilterCountrySelect"); if(a) a.value="";
-      var b=$("dashSameCountryInput"); if(b) b.checked=false;
-      var c=$("dashSearchInput"); if(c) c.value="";
-      var d=$("dashFilterAgeMin"); if(d) d.value="18";
-      var e=$("dashFilterAgeMax"); if(e) e.value="99";
-      var f=$("dashFilterVerifiedInput"); if(f) f.checked=false;
-      var g=$("dashFilterOnlineInput"); if(g) g.checked=false;
-      renderDiscover();
-    });
     var chatSendBtn = $("chatSendBtn");
     var chatInput = $("chatInput");
     if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
