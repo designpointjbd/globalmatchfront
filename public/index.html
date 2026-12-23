@@ -2074,10 +2074,10 @@
   }
   function navPagesFor(role){
     if (role === "anonymous") return ["landing","pricing","login","register"];
-    if (role === "female") return ["dashboard","liked","profile","settings"];  # dashboard, liked, profile, settings (nav menu)
+    if (role === "female") return ["dashboard","liked","profile","settings"];  // dashboard, liked, profile, settings (nav menu)
     if (role === "male_pending") return ["package","profile","settings"];
-    if (role === "male_starter") return ["dashboard","package","profile","settings"];  # dashboard, package, profile, settings (nav menu)  
-    if (role === "male_premium") return ["dashboard","liked","package","profile","settings"];  # dashboard, liked, profile, settings (nav menu)  
+    if (role === "male_starter") return ["dashboard","package","profile","settings"];  // dashboard, package, profile, settings (nav menu)
+    if (role === "male_premium") return ["dashboard","liked","package","profile","settings"];  // dashboard, liked, profile, settings (nav menu)
     if (role === "admin") return ["admin","admin_payments","admin_users","admin_disputes","admin_pricing"];
     return [];
   }
