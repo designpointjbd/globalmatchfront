@@ -1061,7 +1061,7 @@
     <div class="notif-dropdown" id="notifDropdownEl" hidden></div>
   </span>
 </div>
-<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menuPanelEl"><span class="menu-ico-hamburger" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span><span class="menu-user-avatar" id="menuUserAvatarEl" aria-hidden="true"><img class="menu-user-photo" id="menuUserPhotoEl" alt="" hidden><span class="menu-user-initials" id="menuUserInitialsEl"></span></span></button>
+<button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menuPanelEl"><span class="menu-ico-hamburger" id="menuHamburgerEl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span><span class="menu-user-avatar" id="menuUserAvatarEl" aria-hidden="true"><img class="menu-user-photo" id="menuUserPhotoEl" alt="" hidden><span class="menu-user-initials" id="menuUserInitialsEl"></span></span></button>
 
 <div class="wrap">
 
@@ -2452,11 +2452,16 @@
   }
   function updateMenuBtnAvatar(){
     var btn = $("menuBtnHero"); if (!btn) return;
-    var av = $("menuUserAvatarEl"), img = $("menuUserPhotoEl"), ini = $("menuUserInitialsEl");
+    var av = $("menuUserAvatarEl"), img = $("menuUserPhotoEl"), ini = $("menuUserInitialsEl"), ham = $("menuHamburgerEl");
     var loggedIn = role !== "anonymous" || !!SESS.token;
     btn.setAttribute("aria-label", loggedIn ? "Profile menu" : "Menu");
     btn.title = loggedIn ? ((userName && userName !== "Guest") ? userName + " — open menu" : "Your profile menu") : "Menu";
     if (!av) return;
+    /* Set inline display too, so the hamburger/profile swap does not rely on the CSS class alone. */
+    if (ham) { ham.style.display = loggedIn ? "none" : "inline-flex"; ham.hidden = loggedIn; }
+    av.style.display = loggedIn ? "inline-flex" : "none";
+    av.hidden = !loggedIn;
+    window.__gmHeaderAvatar = loggedIn ? "avatar" : "hamburger";
     function showInitials(){
       var name = (userName && userName !== "Guest") ? userName : "Member";
       var initials = String(name).trim().split(/\s+/).slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("") || "?";
@@ -2465,7 +2470,14 @@
       if (ini) { ini.hidden = false; ini.textContent = initials; }
       if (img) { img.hidden = true; img.removeAttribute("src"); }
     }
-    var photo = (SESS.me && SESS.me.photos && SESS.me.photos[0]) ? String(SESS.me.photos[0]) : "";
+    var photo = "";
+    if (SESS.me) {
+      if (SESS.me.photos && SESS.me.photos[0]) photo = String(SESS.me.photos[0]);
+      else if (SESS.me.photo) photo = String(SESS.me.photo);
+      else if (SESS.me.avatar) photo = String(SESS.me.avatar);
+      else if (SESS.me.profilePic) photo = String(SESS.me.profilePic);
+      else if (SESS.me.profile_pic) photo = String(SESS.me.profile_pic);
+    }
     if (loggedIn && photo && img) {
       av.style.background = "transparent";
       if (ini) ini.hidden = true;
@@ -4633,6 +4645,7 @@
       setTimeout(function(){ detectMyLocation(null); }, 1500);
     }
     clearSession(true); // keep saved token so logged-in users do not see guest UI while session resumes
+    updateMenuBtnAvatar();
     setTimeout(startRestSession, 300);
     setInterval(function(){
       if (SESS.me && !document.hidden) {

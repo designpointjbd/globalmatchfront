@@ -5,6 +5,13 @@ export default {
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    // Always revalidate the HTML page so a new deploy (e.g. an updated
+    // public/index.html) is picked up immediately instead of being
+    // served from the browser's cache.
+    const url = new URL(request.url);
+    if (url.pathname === "/" || url.pathname.endsWith(".html")) {
+      headers.set("Cache-Control", "no-cache, must-revalidate");
+    }
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
