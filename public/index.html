@@ -2074,10 +2074,10 @@
   }
   function navPagesFor(role){
     if (role === "anonymous") return ["landing","pricing","login","register"];
-    if (role === "female") return ["dashboard","discover","liked","matches","notifications","profile","settings"];
+    if (role === "female") return ["dashboard","liked","profile","settings"];  # removed discover, matches, notifications
     if (role === "male_pending") return ["package","profile","settings"];
-    if (role === "male_starter") return ["dashboard","discover","matches","notifications","package","profile","settings"];
-    if (role === "male_premium") return ["dashboard","discover","liked","matches","notifications","package","profile","settings"];
+    if (role === "male_starter") return ["dashboard","package","profile","settings"];  # removed discover, matches, notifications  
+    if (role === "male_premium") return ["dashboard","liked","package","profile","settings"];  # removed discover, matches, notifications  
     if (role === "admin") return ["admin","admin_payments","admin_users","admin_disputes","admin_pricing"];
     return [];
   }
@@ -3068,7 +3068,7 @@
     dd.innerHTML = '<div class="notif-drop-head"><span>Notifications' + (unread ? ' (' + unread + ')' : '') + '</span><span style="display:inline-flex;gap:6px;">'
       + (unread ? '<button type="button" class="btn btn-ghost btn-small" id="notifDropReadAllBtn">Mark all read</button>' : '')
       + (S.notifs.length ? '<button type="button" class="btn btn-ghost btn-small" id="notifDropDeleteAllBtn">Delete all</button>' : '')
-      + '</span></div>' + rows + '<button type="button" class="notif-drop-all" id="notifDropSeeAllBtn">Open notifications page</button>';
+      + '</span></div>' + rows + '<button type="button" class="notif-drop-all" id="notifDropSeeAllBtn">view all</button>';
     Array.prototype.forEach.call(dd.querySelectorAll("[data-notif-id]"), function(row){
       row.addEventListener("click", function(){
         var id = row.getAttribute("data-notif-id"), n = null;
@@ -3155,6 +3155,11 @@
       b.addEventListener("click", function(){ showPage(b.getAttribute("data-barpage")); });
     });
     if (!updateDashBar._docBound) {
+      document.addEventListener("click", function(e){
+        var dd = $("notifDropdownEl"); if (!dd || dd.hidden) return;
+        if (e.target.closest && (e.target.closest("#notifDropdownEl") || e.target.closest('#topNotifBtn'))) return;
+        dd.hidden = true;
+      });
       updateDashBar._docBound = true;
       document.addEventListener("click", function(e){
         var dd = $("notifDropdownEl"); if (!dd || dd.hidden) return;
