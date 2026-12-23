@@ -3075,7 +3075,7 @@
     setBadge(topMsgBadge, unreadMsgs);
     if (topMsg) topMsg.title = unreadMsgs ? ("Messages (" + unreadMsgs + " new)") : "Messages";
     if (topNotif) topNotif.title = un ? ("Notifications (" + un + " new)") : "Notifications";
-    injectIcos(document);
+    hydrateInlineIcons(document);
 
     if (wrap) wrap.hidden = !loggedIn || currentPage === "landing" || authPages.indexOf(currentPage) >= 0;
     if (!bar) return;
@@ -3106,7 +3106,7 @@
             + item("usercheck", "ico-pink", "My profile", "Edit", "profile", false);
     }
     bar.innerHTML = html;
-    injectIcos(bar);
+    hydrateInlineIcons(bar);
     Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage]"), function(b){
       b.addEventListener("click", function(){ showPage(b.getAttribute("data-barpage")); });
     });
