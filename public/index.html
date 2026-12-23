@@ -3189,7 +3189,7 @@
       var pctText = (likesLeft <= 0 || messagesLeft <= 0) ? "Quota used up" : (Math.max(0, Math.round(pct)) + "% left");
       prompts += '<div class="card act-card" style="border-color:var(--primary);"><span class="act-ico ico-gold">' + icoSvg("pack") + '</span><div class="act-card-body"><div class="act-card-title">Upgrade your package</div><div class="act-card-sub">' + esc(pctText) + ' for ' + what + '. Upgrade to keep going.</div></div><button type="button" class="btn btn-primary btn-small" data-goto="package">View packages</button></div>';
     }
-    if (comp.pct < 100) prompts += '<div class="card act-card"><span class="act-ico ico-green">' + icoSvg("usercheck") + '</span><div class="act-card-body"><div class="act-card-title">Complete your profile - ' + comp.pct + '%</div><div class="act-card-sub">Add the missing details to finish your profile</div></div><button type="button" class="btn btn-ghost btn-small" data-goto="profile">Edit profile</button></div>';
+    // Profile completion prompt removed from permanent prompts; shown as transient notification instead
     $("dashPromptEl").innerHTML = prompts;
     // 1-row welcome/notification that fades/closes
     var notifRow = $("dashNotifRowEl");
@@ -3206,6 +3206,27 @@
         if (closeBtn) closeBtn.addEventListener("click", function(){ notifRow._dismissedId = id; notifRow.style.display = "none"; if (notifRow._timer) clearTimeout(notifRow._timer); });
         if (notifRow._timer) clearTimeout(notifRow._timer);
         notifRow._timer = setTimeout(function(){ notifRow._dismissedId = id; notifRow.style.display = "none"; }, 5000);
+      }
+    }
+
+    // Profile completion notification (show once per dashboard visit if not 100%)
+    var comp = profileCompleteness();
+    var pct = comp.pct;
+    var dashNotifRow = $("dashNotifRowEl");
+    if (dashNotifRow && pct < 100) {
+      var stored = localStorage.getItem("gm_profCompleteDismissed");
+      var alreadyDismissed = stored ? stored === "1" : false;
+      var already100 = localStorage.getItem("gm_profComplete100") === "1";
+      if (!alreadyDismissed && !already100) {
+        var done = comp.done || 0; var total = comp.total || 1;
+        dashNotifRow.style.display = "";
+        dashNotifRow.innerHTML = '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;">'
+          + '<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong style="margin-right:8px;">Profile</strong><span>Complete your profile - ' + done + '/' + total + ' (' + pct + '%)</span></div>'
+          + '<button type="button" class="btn btn-ghost btn-small" id="dashProfileCloseBtn">Close</button></div>';
+        var closeBtn = $("dashProfileCloseBtn");
+        if (closeBtn) closeBtn.addEventListener("click", function(){ localStorage.setItem("gm_profCompleteDismissed", "1"); dashNotifRow.style.display = "none"; if (dashNotifRow._timer) clearTimeout(dashNotifRow._timer); });
+        if (dashNotifRow._timer) clearTimeout(dashNotifRow._timer);
+        dashNotifRow._timer = setTimeout(function(){ localStorage.setItem("gm_profCompleteDismissed", "1"); dashNotifRow.style.display = "none"; }, 8000);
       }
     }
 
