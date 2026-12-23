@@ -179,8 +179,8 @@
   .hero p { margin:0; max-width:660px; line-height:1.55; }
   .grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start; }
   @media (max-width:880px) { .grid2 { grid-template-columns:1fr; } }
-  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,300px)); gap:14px; align-items:center; justify-content:center; }
-  .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(240px,300px)); gap:14px; align-items:center; justify-content:center; }
+  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,250px)); gap:12px; align-items:center; justify-content:center; }
+  .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(200px,250px)); gap:12px; align-items:center; justify-content:center; }
   .page-dashboard .profile-card { position: static !important; min-width: 0 !important; width:100%; max-width:320px; }
   .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; width:100%; max-width:320px; }
   #page-dashboard .profile-card, #page-discover .profile-card, #page-liked .profile-card { position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; opacity:1 !important; display:block !important; visibility:visible !important; }
@@ -188,7 +188,7 @@
   .page-dashboard .section-head h3 { margin:0; display:flex; align-items:center; gap:8px; }
   .avatar-band { height:110px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; font-weight:600; }
   .avatar-mini { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px; flex:none; }
-  .profile-body { padding:12px 14px 14px; }
+  .profile-body { padding:12px 14px 14px; height: 100%; display: flex; flex-direction: column; }
   .like-btn { background:var(--primary); color:#fff; flex:1; }
   .like-btn.liked { background:var(--free-bg); color:var(--free-ink); border:1.5px solid #69db7c; }
   .like-btn:disabled { opacity:.55; cursor:not-allowed; }
@@ -4801,3 +4801,9 @@
 
 </body>
 </html>
+
+@media (max-width: 768px) {
+  .profile-grid .profile-card {
+    flex: 0 0 48%;
+  }
+}
