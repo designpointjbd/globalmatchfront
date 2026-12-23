@@ -2981,19 +2981,11 @@
             + item("settings", "ico-violet", "Settings", "Open", "settings", false);
     } else {
       var unreadMsgs = 0; S.matches.forEach(function(m){ unreadMsgs += m.unread || 0; });
-      var likesVal = r.isFemale ? (likersCount() + " received") : fmtQuota(likesLeft, 9999) + " left";
       html += item("chat", "ico-pink", "Messages", unreadMsgs ? unreadMsgs + " new" : "Open", "matches", unreadMsgs > 0)
-            + item("users", "ico-orange", "Matches", matchNames.length, "matches", false)
-            + item("heart", "ico-gold", "Likes", likesVal, "liked", false);
-      if (r.isFemale) {
-        html += item("send", "ico-violet", "Messages", "Unlimited", "matches", false)
-              + item("compass", "ico-green", "Discover", "Explore", "discover", false)
-              + item("usercheck", "ico-pink", "My profile", "Edit", "profile", false);
-      } else {
-        html += item("chat", "ico-pink", "Messages", fmtQuota(messagesLeft, 9999), "matches", false)
-              + item("users", "ico-orange", "Matches", matchNames.length, "matches", false)
-              + item("heart", "ico-gold", "Likes", likesVal, "liked", false);
-      }
+            + item("users", "ico-orange", "Matches", String(matchNames.length), "matches", false)
+            + item("heart", "ico-gold", "Likes", String(likersCount()), "liked", false)
+            + item("compass", "ico-green", "Discover", "Explore", "discover", false)
+            + item("usercheck", "ico-pink", "My profile", "Edit", "profile", false);
     }
     bar.innerHTML = html;
     Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage]"), function(b){
@@ -3028,11 +3020,7 @@
     var stats = "";
     stats += statCard("users", "ico-pink", matchNames.length, "Matches");
     if (r.isFemale || role === "male_premium") stats += statCard("heart", "ico-orange", likersCount(), "Likes received");
-    if (r.isMale) {
-      var pkg = PACKAGES[(SESS.me && SESS.me.packageCode) || r.packageCode] || PACKAGES.bronze;
-      stats += statCard("thumb", "ico-pink", fmtQuota(likesLeft, pkg.likes >= 9999), "Likes left");
-      stats += statCard("send", "ico-violet", fmtQuota(messagesLeft, pkg.messages >= 9999), "Messages left");
-    }
+    stats += statCard("compass", "ico-green", allProfilesForRole().length, "People to discover");
     stats += statCard("bell", "ico-violet", un, "Unread notifications");
     stats += statCard("usercheck", "ico-green", comp.pct + "%", "Profile complete");
     $("dashStatsEl").innerHTML = stats;
