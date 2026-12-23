@@ -2731,8 +2731,7 @@
     else if (liked) btn = '<button type="button" class="btn like-btn liked" disabled>✓ Liked</button>';
     else if (ROLES[role].isMale && likesLeft <= 0) btn = '<button type="button" class="btn btn-primary like-btn" disabled>No likes left</button>';
     else btn = '<button type="button" class="btn btn-primary like-btn" data-act="like" data-name="' + esc(p.name) + '">❤ Like</button>';
-    var quotaNote = (ROLES[role].isMale && mode !== "liker" && !isMatch && !liked)
-      ? "<div class='muted'>" + (likesLeft > 0 ? "Uses 1 of " + likesLeft + " likes" : "No likes left") + "</div>" : "";
+    var quotaNote = "";
     var badge = '';
     if (p.verified) badge += '<span class="badge badge-free">✓ Verified</span> ';
     if (p.featured) badge += '<span class="badge badge-gold">★ Featured</span> ';
@@ -3111,9 +3110,9 @@
     $("noProfilesEl").hidden = list.length > 0;
     bindCardButtons(grid);
     var r = ROLES[role];
-    $("discoverSubEl").textContent = r.isFemale
-      ? "Free women's plan — like freely and message your matches without limits."
-      : "Like people within your " + PACKAGES[myPkgCode() || "bronze"].name + " package (you have " + likesLeft + " likes left). Messaging unlocks when interest is mutual.";
+        $("discoverSubEl").textContent = r.isFemale
+      ? "Free women's plan - like freely and message your matches without limits."
+      : "Like people you are interested in. When they like you back, messaging opens.";
     var banner = $("discoverBannerEl");
     if (r.isMale && likesLeft <= 0) {
       banner.innerHTML = "<div class='card' style='border-color:var(--primary);margin-bottom:12px;'><strong>You have used all likes in this package.</strong> Upgrade to keep meeting people. <button type='button' class='btn btn-primary btn-small' id='bannerUpgradeBtn'>Upgrade package</button></div>";
