@@ -227,7 +227,8 @@
   html.dark .gender-pill.sel-m { background:#2a2144; color:#b197fc; }
   .modal-overlay { position:fixed; inset:0; background:rgba(20,8,16,.55); z-index:90; display:flex; align-items:center; justify-content:center; padding:14px; }
   .modal { background:var(--surface); color:var(--ink); border-radius:18px; max-width:460px; width:100%; padding:20px; max-height:92vh; overflow-y:auto; box-shadow:var(--shadow); }
-  .toast { background:#2b1420; color:#fff; padding:12px 16px; border-radius:12px; margin-top:8px; font-weight:500; max-width:430px; box-shadow:var(--shadow); }
+  .toast-wrap { position:fixed; top:14px; right:14px; z-index:120; display:flex; flex-direction:column; gap:8px; align-items:flex-end; pointer-events:none; }
+  .toast { background:#2b1420; color:#fff; padding:12px 16px; border-radius:12px; margin-top:0; font-weight:500; max-width:430px; box-shadow:var(--shadow); }
   html.dark .toast { background:#f7eaf1; color:#2b1420; }
   .toast.match { background:var(--primary); color:#fff; }
   .spinner { width:15px; height:15px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; display:inline-block; vertical-align:-3px; animation:gmspin .7s linear infinite; }
@@ -1613,8 +1614,6 @@
     <div id="dashFeaturedEl" class="profile-grid"></div>
     <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="users"></span>More people</h3><button type="button" class="btn btn-ghost btn-small" data-goto="discover">See all</button></div>
     <div id="dashMoreEl" class="profile-grid"></div>
-    <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="bell"></span>Latest notifications</h3><button type="button" class="btn btn-ghost btn-small" data-goto="notifications">See all</button></div>
-    <div class="card" id="dashNotifEl"></div>
   </section>
 
   <!-- NOTIFICATIONS (logged-in member roles) -->
@@ -2503,7 +2502,45 @@
   async function loadDiscover(){ try { var r = await rpc("discover", {}); S.discover = (r && r.profiles) || []; rebuildCachesAll(); } catch(e) {} }
   async function loadLikers(){ try { var r = await rpc("likers", {}); S.likers = (r && r.profiles) || []; rebuildCachesAll(); } catch(e) { S.likers = []; } try { updateDashBar(); } catch(e) {} }
   async function loadMatches(){ try { var r = await rpc("matches", {}); S.matches = (r && r.matches) || []; rebuildCachesAll(); } catch(e) {} try { updateDashBar(); } catch(e) {} }
-  async function loadNotifications(){ try { var r = await rpc("notifications", {}); S.notifs = (r && r.items) || []; } catch(e) {} try { updateDashBar(); } catch(e) {} }
+  var _seenNotifIds = {};
+  function showTopNotifToast(n){
+    if (!n || !n.id || _seenNotifIds[n.id]) return;
+    _seenNotifIds[n.id] = true;
+    var host = $("toastWrapEl");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "toastWrapEl";
+      host.className = "toast-wrap";
+      document.body.appendChild(host);
+    }
+    var el = document.createElement("div");
+    el.className = "toast";
+    el.style.maxWidth = "420px";
+    el.style.pointerEvents = "auto";
+    el.innerHTML = '<div style="font-size:12px;opacity:.85;margin-bottom:4px;">Notification</div><div style="line-height:1.35;">' + (n.html || "New notification") + '</div>';
+    host.appendChild(el);
+    setTimeout(function(){ try { el.style.opacity = "0"; el.style.transition = "opacity .25s ease"; } catch(e) {} }, 3200);
+    setTimeout(function(){ if (el && el.parentNode) el.parentNode.removeChild(el); }, 3600);
+  }
+  function notifyNewNotifs(items){
+    var list = Array.isArray(items) ? items.slice() : [];
+    list.sort(function(a,b){ return String(a.ts||"").localeCompare(String(b.ts||"")); });
+    list.forEach(function(n){
+      if (n && n.unread && !_seenNotifIds[n.id]) showTopNotifToast(n);
+      if (n && n.id) _seenNotifIds[n.id] = true;
+    });
+  }
+  async function loadNotifications(){
+    try {
+      var r = await rpc("notifications", {});
+      var items = (r && r.items) || [];
+      var hadKnown = Object.keys(_seenNotifIds).length > 0;
+      S.notifs = items;
+      if (hadKnown) notifyNewNotifs(items);
+      else items.forEach(function(n){ if (n && n.id) _seenNotifIds[n.id] = true; });
+    } catch(e) {}
+    try { updateDashBar(); } catch(e) {}
+  }
   async function loadThread(name){
     var p = findProfile(name); if (!p) return;
     try {
@@ -2934,8 +2971,20 @@
   }
   function renderNotifDropdown(){
     var dd = $("notifDropdownEl"); if (!dd) return;
-    var rows = S.notifs.slice(0, 5).map(function(n){ return notifItemHtml(n, true); }).join("") || "<p class='muted' style='padding:6px 4px;'>No notifications yet.</p>";
-    dd.innerHTML = '<div class="notif-drop-head"><span>Notifications</span>' + (unreadNotifCount() ? '<span class="dash-bar-badge" style="position:static;border:none;">' + unreadNotifCount() + "</span>" : "") + "</div>" + rows + '<button type="button" class="notif-drop-all" id="notifDropSeeAllBtn">See all notifications</button>';
+    var rows = S.notifs.slice(0, 6).map(function(n){
+      var nic = notifIconFor(n);
+      return '<div class="notif-item" data-notif-id="' + esc(n.id) + '" role="button" tabindex="0" style="display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;">'
+        + '<span class="notif-ico ' + nic[1] + '">' + icoSvg(nic[0]) + '</span>'
+        + '<span style="flex:1;min-width:0;"><span style="display:block;' + (n.unread ? 'font-weight:500;' : '') + '">' + n.html + '</span><span class="muted" style="font-size:12px;">' + esc(relTime(n.ts)) + '</span></span>'
+        + (n.unread ? '<span style="width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none;margin-top:6px;" aria-label="Unread"></span>' : '')
+        + '<button type="button" class="notif-del-btn" data-del-id="' + esc(n.id) + '" aria-label="Delete notification" title="Delete" style="flex:none;margin-left:2px;">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>';
+    }).join("") || "<p class='muted' style='padding:8px 2px;'>No notifications yet.</p>";
+    var unread = unreadNotifCount();
+    dd.innerHTML = '<div class="notif-drop-head"><span>Notifications' + (unread ? ' (' + unread + ')' : '') + '</span><span style="display:inline-flex;gap:6px;">'
+      + (unread ? '<button type="button" class="btn btn-ghost btn-small" id="notifDropReadAllBtn">Mark all read</button>' : '')
+      + (S.notifs.length ? '<button type="button" class="btn btn-ghost btn-small" id="notifDropDeleteAllBtn">Delete all</button>' : '')
+      + '</span></div>' + rows + '<button type="button" class="notif-drop-all" id="notifDropSeeAllBtn">Open notifications page</button>';
     Array.prototype.forEach.call(dd.querySelectorAll("[data-notif-id]"), function(row){
       row.addEventListener("click", function(){
         var id = row.getAttribute("data-notif-id"), n = null;
@@ -2943,6 +2992,19 @@
         activateNotif(n);
       });
     });
+    Array.prototype.forEach.call(dd.querySelectorAll("[data-del-id]"), function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var id = btn.getAttribute("data-del-id");
+        S.notifs = S.notifs.filter(function(x){ return x.id !== id; });
+        renderNotifDropdown(); renderNotifications(); updateNotifBadge();
+        rpc("deleteNotif", { id: id }).catch(function(){ loadNotifications().then(function(){ renderNotifDropdown(); renderNotifications(); updateNotifBadge(); }); });
+      });
+    });
+    var readAll = $("notifDropReadAllBtn");
+    if (readAll) readAll.addEventListener("click", function(e){ e.stopPropagation(); S.notifs.forEach(function(n){ n.unread = false; }); renderNotifDropdown(); renderNotifications(); updateNotifBadge(); rpc("notifReadAll", {}).catch(function(){}); });
+    var delAll = $("notifDropDeleteAllBtn");
+    if (delAll) delAll.addEventListener("click", function(e){ e.stopPropagation(); S.notifs = []; renderNotifDropdown(); renderNotifications(); updateNotifBadge(); rpc("clearNotifs", {}).catch(function(){}); });
     var all = $("notifDropSeeAllBtn");
     if (all) all.addEventListener("click", function(){ dd.hidden = true; showPage("notifications"); });
   }
@@ -3042,15 +3104,7 @@
       moreEl.innerHTML = more.length ? more.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>" + (totalPeople ? "You have seen all available profiles here. Open Discover for filters." : "Loading profiles...") + "</p>";
       bindCardButtons(moreEl);
     }
-        var nw = $("dashNotifEl");
-    nw.innerHTML = S.notifs.length ? S.notifs.slice(0, 3).map(function(n){ return notifItemHtml(n, true); }).join("") : "<p class='muted'>No notifications yet.</p>";
-    Array.prototype.forEach.call(document.querySelectorAll("#dashNotifEl [data-notif-id]"), function(row){
-      row.addEventListener("click", function(){
-        var id = row.getAttribute("data-notif-id"), n = null;
-        S.notifs.forEach(function(x){ if (x.id === id) n = x; });
-        activateNotif(n);
-      });
-    });
+
   }
   function renderSettings(){
     var em = $("settingsEmailEl"), tp = $("settingsTypeEl"), pr = $("pkgReminderRow");
