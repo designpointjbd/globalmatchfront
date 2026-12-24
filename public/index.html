@@ -2336,21 +2336,23 @@
 
 <div id="checkoutModal" class="modal-overlay" hidden>
   <div class="modal" role="dialog" aria-label="Checkout">
-    <h2 style="margin:0 0 4px;">Secure checkout <span class="badge badge-demo">DEMO</span></h2>
-    <p class="muted" style="margin:0 0 10px;">In the live app this is the payment gateway's secure page. Here the payment is simulated.</p>
+    <h2 style="margin:0 0 4px;">Secure checkout</h2>
+    <p class="muted" style="margin:0 0 10px;">Pay securely by card or crypto. You will be redirected to the secure NOWPayments checkout page — your package activates automatically right after payment.</p>
     <div class="card" style="margin-bottom:12px;box-shadow:none;">
       <div><strong id="coPkgNameEl">Package</strong> — <span id="coLocalPriceEl"></span></div>
       <div class="muted" id="coUsdPriceEl"></div>
       <div class="muted" id="coCountryEl"></div>
     </div>
     <div id="coErrorEl" class="error-text"></div>
+    <div hidden>
     <label class="label" for="cardNumInput">Card number (demo — any 12+ digits)</label>
     <input id="cardNumInput" class="input" value="4242 4242 4242 4242" maxlength="23">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div><label class="label" for="cardExpInput">Expiry (MM/YY)</label><input id="cardExpInput" class="input" value="12/28" maxlength="5"></div>
       <div><label class="label" for="cardCvcInput">CVC</label><input id="cardCvcInput" class="input" value="123" maxlength="4"></div>
     </div>
-    <p class="muted" style="margin-top:8px;">Demo only: these details never leave your browser and nothing is charged.</p>
+    </div>
+    <p class="muted" style="margin-top:8px;">Card and crypto accepted via NOWPayments. You will be redirected to their secure checkout page.</p>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button type="button" class="btn btn-primary" id="payNowBtn" style="flex:1;">Pay now</button>
       <button type="button" class="btn btn-ghost" id="cancelCheckoutBtn">Cancel</button>
@@ -2366,7 +2368,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "messaging-v3-3";
+  window.__gmBuild = "nowpayments-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -4606,30 +4608,26 @@
     var pr = priceFor(pkgId, country);
     $("coPkgNameEl").textContent = p.name + " package (30 days)";
     $("coLocalPriceEl").textContent = money(pr.bucket, pr.amount) + " " + pr.bucket;
-    $("coUsdPriceEl").textContent = "Demo price: " + money("USD", pr.usd) + " USD. Nothing is charged.";
+    $("coUsdPriceEl").textContent = money("USD", pr.usd) + " USD \u2014 secure card/crypto checkout by NOWPayments.";
     $("coCountryEl").textContent = "Country: " + flagEmoji(country) + " " + countryName(country) + " · " + p.likes + " likes · " + p.messages + " messages";
     $("coErrorEl").textContent = "";
     $("checkoutModal").hidden = false;
   }
   function closeCheckout(){ $("checkoutModal").hidden = true; checkoutCtx = null; }
   function payNow(){
-    var num = ($("cardNumInput").value || "").replace(/\s+/g, "");
-    if (!/^\d{12,19}$/.test(num)) { $("coErrorEl").textContent = "Enter a card number (demo: 4242 4242 4242 4242)."; return; }
-    if (!/^\d{2}\/\d{2}$/.test($("cardExpInput").value || "")) { $("coErrorEl").textContent = "Expiry must look like MM/YY."; return; }
-    if (!/^\d{3,4}$/.test(($("cardCvcInput").value || "").replace(/\s+/g, ""))) { $("coErrorEl").textContent = "Enter the 3-digit CVC."; return; }
     var btn = $("payNowBtn");
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> Processing…';
+    btn.innerHTML = '<span class="spinner"></span> Redirecting to secure checkout\u2026';
     var ctx = checkoutCtx;
+    if (!ctx) { btn.disabled = false; btn.textContent = "Pay now"; return; }
     var pr = priceFor(ctx.pkgId, accountCountry || pricingCountry);
     rpc("buyPackage", { pkgId: ctx.pkgId, localAmount: pr.amount, bucket: pr.bucket }).then(function(r){
+      if (r && r.invoice_url) { window.location.href = r.invoice_url; return; }
       btn.disabled = false; btn.textContent = "Pay now";
-      closeCheckout();
-      toast("🎉 " + PACKAGES[ctx.pkgId].name + " package active! (Demo checkout — no real charge.)", true);
-      return applySession(r.me);
+      $("coErrorEl").textContent = "Could not start checkout. Please try again.";
     }).catch(function(e){
       btn.disabled = false; btn.textContent = "Pay now";
-      $("coErrorEl").textContent = e.message || "Payment failed (demo checkout).";
+      $("coErrorEl").textContent = e.message || "Payment failed. Please try again.";
     });
   }
   function statusBadge(st){
@@ -5603,6 +5601,16 @@
     if (pkgSel) fillCountrySelect(pkgSel, false, pricingCountry);
     fillLanguageSelects();
     bindEvents();
+    try {
+      var _npq = new URLSearchParams(window.location.search);
+      if (_npq.has("np_paid") || _npq.has("np_cancel")) {
+        var _npPaid = _npq.has("np_paid");
+        _npq.delete("np_paid"); _npq.delete("np_cancel");
+        var _npClean = window.location.pathname + (_npq.toString() ? "?" + _npq.toString() : "") + window.location.hash;
+        window.history.replaceState({}, "", _npClean);
+        setTimeout(function(){ toast(_npPaid ? "\uD83C\uDF89 Payment received! Your package activates within a minute \u2014 refresh the page if your quotas don't update right away." : "Checkout cancelled. No charge was made.", _npPaid); }, 700);
+      }
+    } catch(e) {}
     if (!window.__gmNavDelegated) {
       window.__gmNavDelegated = true;
       document.addEventListener("click", function(ev){
