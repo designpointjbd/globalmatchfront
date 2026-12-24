@@ -2366,7 +2366,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "messaging-v3-2";
+  window.__gmBuild = "messaging-v3-3";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -2828,7 +2828,7 @@
     }
   }
   function renderNav(){
-    var pages = navPagesFor(role);
+    var pages = navPagesFor(role).filter(function(p){ return p !== "matchcards" && p !== "matches" && p !== "notifications"; }); // Matches + Notifications already have header/quick-bar access — no duplicates in this menu
     var loggedIn = role !== "anonymous" || !!SESS.token;
     document.documentElement.classList.toggle("gm-has-session", loggedIn);
     updateMenuBtnAvatar();
