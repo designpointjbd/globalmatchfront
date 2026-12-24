@@ -224,8 +224,6 @@
   .avatar-band { position:relative; }
   .avatar-band[data-act="view"], .profile-card h3[data-act="view"] { cursor:pointer; }
   .profile-card h3[data-act="view"]:hover { color:var(--primary); }
-  .restrict-btn { position:absolute; top:8px; right:8px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.65); background:rgba(20,10,25,.45); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; z-index:4; line-height:1; }
-  .restrict-btn:hover { background:#c81e1e; }
   @media (max-width:639px) {
     #page-dashboard .profile-grid { gap:12px; padding:2px 0 8px; }
     #page-dashboard .profile-body { padding:10px 11px 12px; }
@@ -1092,6 +1090,20 @@
   .featured-carousel .carousel-slide { flex-basis:232px; }
   .featured-carousel .fc-btn { width:32px; height:32px; }
 }
+/* Featured profiles: minimal round-image cards (photo, name/age, city · profession) */
+#dashFeaturedEl .avatar-band { box-shadow:none; }
+#dashFeaturedEl .profile-card { text-align:center; transition:transform .3s ease, box-shadow .3s ease; }
+#dashFeaturedEl .profile-card:hover { transform:translateY(-4px); box-shadow:0 14px 30px rgba(20,10,30,.18); }
+#dashFeaturedEl .profile-card { background:transparent !important; border:none !important; box-shadow:none !important; }
+#dashFeaturedEl .profile-card:hover { transform:none; box-shadow:none !important; }
+#dashFeaturedEl .avatar-band:has(> img) { background:transparent !important; height:auto !important; padding:20px 0 2px; }
+#dashFeaturedEl .avatar-band img { width:118px !important; height:118px !important; border-radius:50% !important; object-fit:cover !important; margin:0 auto; box-shadow:0 6px 18px rgba(20,10,30,.18); transition:transform .35s ease, box-shadow .35s ease; }
+#dashFeaturedEl .avatar-band:not(:has(> img)) { width:118px; height:118px; border-radius:50%; margin:20px auto 2px; padding:0; font-size:38px; box-shadow:0 6px 18px rgba(20,10,30,.18); transition:transform .35s ease, box-shadow .35s ease; }
+#dashFeaturedEl .profile-card:hover .avatar-band img, #dashFeaturedEl .profile-card:hover .avatar-band:not(:has(> img)) { transform:scale(1.07); box-shadow:0 12px 26px rgba(225,29,99,.28); }
+#dashFeaturedEl .card-badges, #dashFeaturedEl .profile-body > p, #dashFeaturedEl .card-tags, #dashFeaturedEl .card-actions { display:none !important; }
+#dashFeaturedEl .profile-body { padding:12px 16px 22px; align-items:center; }
+#dashFeaturedEl .profile-body h3 { font-size:17px; max-width:100%; }
+#dashFeaturedEl .profile-body > .muted { font-size:13px; max-width:100%; }
 .carousel-ico {
   width: 24px;
   height: 24px;
@@ -2261,7 +2273,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "dashboard-cards-1";
+  window.__gmBuild = "featured-transparent-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -3277,11 +3289,11 @@
     var hue = (p.hue != null ? p.hue : nameHue(p.name));
     var avatarInner = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' : esc(initials(p.name));
     return '<div class="profile-card' + (p.featured ? ' featured' : '') + '">' +
-      '<div class="avatar-band" data-act="view" data-name="' + esc(p.name) + '" title="View profile" style="background:linear-gradient(135deg,hsl(' + hue + ',65%,52%),hsl(' + ((hue+60)%360) + ',70%,38%));">' + avatarInner + '<button type="button" class="restrict-btn" data-act="block" data-name="' + esc(p.name) + '" title="Block ' + esc(p.name) + '" aria-label="Block profile">🚫</button></div>' +
+      '<div class="avatar-band" data-act="view" data-name="' + esc(p.name) + '" title="View profile" style="background:linear-gradient(135deg,hsl(' + hue + ',65%,52%),hsl(' + ((hue+60)%360) + ',70%,38%));">' + avatarInner + "</div>" +
       "<div class='profile-body'><div class='card-badges'>" + badge + "</div>" +
       "<h3 data-act=\"view\" data-name=\"" + esc(p.name) + "\" title=\"View profile\" style='margin:4px 0 2px;'>" + (p.online ? '<span style="color:#2f9e44;" title="Online now">●</span> ' : "") + esc(p.name) + ", " + esc(p.age) + "</h3>" +
       "<div class='muted'>" + esc(flagEmoji(p.country) + " " + p.city + ", " + countryName(p.country) + " · " + p.job) + "</div>" +
-      "<p style='margin:8px 0;line-height:1.45;'>" + esc(p.bio) + "</p>" + (p.hashtags && p.hashtags.length ? "<div class='muted' style='margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + p.hashtags.slice(0, 4).map(function(t){ return "#" + esc(t); }).join(" ") + "</div>" : "") +
+      "<p style='margin:8px 0;line-height:1.45;'>" + esc(p.bio) + "</p>" + (p.hashtags && p.hashtags.length ? "<div class='muted card-tags' style='margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + p.hashtags.slice(0, 4).map(function(t){ return "#" + esc(t); }).join(" ") + "</div>" : "") +
       "<div class='card-actions' style='display:flex;gap:8px;'>" + btn +
       (mode === "liker" ? "" : '<button type="button" class="btn pass-btn" data-act="pass" data-name="' + esc(p.name) + '">Pass</button>') +
       "</div>" + quotaNote + "</div></div>";
