@@ -1770,7 +1770,7 @@
   <!-- MATCHES & CHAT -->
   <section id="page-matches" hidden>
     <h2 style="margin:4px 0 4px;">Matches &amp; messages</h2>
-    <p class="muted" style="margin:0 0 10px;">Messaging opens after a mutual like.</p>
+    <p class="muted" style="margin:0 0 10px;">Mutual likes can message each other.</p>
     <div class="matches-layout">
       <div>
         <div id="matchesListEl"></div>
@@ -1778,7 +1778,7 @@
       </div>
       <div class="card">
         <div id="chatPlaceholder" class="chat-placeholder">
-          <p class="muted" style="margin:20px 0;">Select a conversation to start messaging.</p>
+          <p class="muted" id="chatPlaceholderTextEl" style="margin:20px 0;">Mutual likes can message each other.<br><span style="font-size:13px;">Select a conversation to start messaging.</span></p>
         </div>
         
         <!-- Chat main area (visible when thread is open) -->
@@ -2133,6 +2133,7 @@
 <script>
 (function(){
   "use strict";
+  window.__gmBuild = "matches-tray-fix-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -2281,10 +2282,10 @@
   }
   function navPagesFor(role){
     if (role === "anonymous") return ["landing","pricing","login","register"];
-    if (role === "female") return ["dashboard","discover","liked","profile","settings"];  // dashboard, discover (search results), liked, profile, settings (nav menu)
-    if (role === "male_pending") return ["package","profile","settings"];
-    if (role === "male_starter") return ["dashboard","discover","package","profile","settings"];  // dashboard, discover (search results), package, profile, settings (nav menu)
-    if (role === "male_premium") return ["dashboard","discover","liked","package","profile","settings"];  // dashboard, discover (search results), liked, package, profile, settings (nav menu)
+    if (role === "female") return ["dashboard","discover","liked","matches","notifications","profile","settings"];  // dashboard, discover (search results), liked, matches & messages, notifications, profile, settings (nav menu)
+    if (role === "male_pending") return ["package","matches","notifications","profile","settings"];
+    if (role === "male_starter") return ["dashboard","discover","matches","notifications","package","profile","settings"];  // dashboard, discover (search results), matches & messages, notifications, package, profile, settings (nav menu)
+    if (role === "male_premium") return ["dashboard","discover","liked","matches","notifications","package","profile","settings"];  // dashboard, discover (search results), liked, matches & messages, notifications, package, profile, settings (nav menu)
     if (role === "admin") return ["admin","admin_payments","admin_users","admin_disputes","admin_pricing"];
     return [];
   }
@@ -2694,7 +2695,8 @@
         if (role !== "anonymous") page = roleHome(role);
       } else {
         var allowed = navPagesFor(role);
-        if (allowed.indexOf(page) < 0) page = roleHome(role);
+        if ((page === "matches" || page === "notifications") && role !== "anonymous") { /* Matches tray + notifications are reachable for every signed-in role */ }
+        else if (allowed.indexOf(page) < 0) page = roleHome(role);
       }
     }
     closeNotifDropdown();
@@ -2723,7 +2725,7 @@
     if (page === "settings") renderSettings();
     if (page === "discover") { renderDiscover(); loadDiscover().then(function(){ if (currentPage === "discover") renderDiscover(); }); }
     if (page === "liked") { renderLiked(); if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers().then(function(){ if (currentPage === "liked") renderLiked(); }); else { S.likers = []; renderLiked(); } }
-    if (page === "matches") { renderMatches(); if (openChatName) { if (threads[openChatName]) renderChatMessages(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
+    if (page === "matches") { if (!openChatName) { var _ph = $("chatPlaceholder"), _cm = $("chatMain"); if (_ph) _ph.hidden = false; if (_cm) _cm.hidden = true; } renderMatches(); if (openChatName) { if (threads[openChatName]) renderChatMessages(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
     if (page === "package") renderPackagePage();
     if (page.indexOf("admin") === 0) { renderAdmin(); loadAdminData(); }
   }
@@ -3756,7 +3758,7 @@
         return renderProfileCard(m, 'match');
       }).join('');
     } else {
-      matchesHtml += '<p class="muted">No matches yet. Like people in Discover to find mutual likes.</p>';
+      matchesHtml += '<p class="muted">No matches yet. Mutual likes can message each other — like people in Discover, and when you both like each other you can message here.</p>';
     }
     
     // Build likes received section
@@ -3865,7 +3867,19 @@
   ['match', 'like_received', 'like_sent', 'ignored'].includes(m.type)
 ).length;
     if (total === 0) {
-      list.innerHTML = '<p class="muted">No profiles yet. Like people in Discover to get started.</p>';
+      list.innerHTML = '<p class="muted">No matches yet. Mutual likes can message each other — like people in Discover, and when you both like each other you can message here.</p>';
+    }
+    // Message tray first: whenever no chat is open, always show the tray
+    // placeholder (even with no matches) and keep the chat panel hidden.
+    var phEl = $("chatPlaceholder"), cmEl = $("chatMain"), phText = $("chatPlaceholderTextEl");
+    var nmEl = $("noMatchesEl"); if (nmEl) nmEl.hidden = true;
+    if (!openChatName) {
+      if (phEl) phEl.hidden = false;
+      if (cmEl) cmEl.hidden = true;
+      var chattableCount = matches.filter(function(m){ return m.type === 'match' || m.type === 'like_received'; }).length;
+      if (phText) phText.innerHTML = chattableCount > 0
+        ? 'Select a conversation to start messaging.<br><span style="font-size:13px;">You can message your mutual likes.</span>'
+        : 'Mutual likes can message each other.<br><span style="font-size:13px;">No matches yet — like people in Discover, and when you both like each other, your conversation will appear here.</span>';
     }
     
     // Add click handlers for data-chat on profile cards
