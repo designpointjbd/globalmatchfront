@@ -326,14 +326,7 @@
   .pm-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .pm-tag{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;}
   .pm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
-/* Matches cards page: tab bar */
-.mc-bar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px;}
-.mc-tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;font-family:inherit;}
-.mc-tab:hover{border-color:var(--primary);color:var(--primary);}
-.mc-tab.sel{background:var(--primary);border-color:var(--primary);color:#fff;}
-.mc-tab .mc-count{background:var(--bg);color:var(--primary);border-radius:999px;font-size:11.5px;font-weight:800;padding:1px 8px;line-height:1.4;}
-.mc-tab.sel .mc-count{background:rgba(255,255,255,.25);color:#fff;}
-.mc-tab:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.qb-item.mc-active{border-color:var(--primary);box-shadow:0 4px 14px rgba(225,29,99,.18);}
 /* Messaging v2: ticks, reactions, emoji palette, sent-likes link */
 .chat-messages{gap:10px;padding-bottom:22px;}
 .ticks{font-size:11px;font-weight:800;letter-spacing:-2px;margin-left:5px;color:#8696a0;vertical-align:middle;}
@@ -1987,7 +1980,6 @@
 
   <!-- MATCHES (profile cards) -->
   <section id="page-matchcards" hidden>
-    <div class="mc-bar" id="matchCardBarEl" role="tablist" aria-label="Matches categories"></div>
     <div id="matchCardsGridEl" class="profile-grid" style="margin-top:14px;"></div>
     <p id="matchCardsEmptyEl" class="muted" hidden style="padding:18px 4px;"></p>
   </section>
@@ -2374,7 +2366,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "messaging-v3-1";
+  window.__gmBuild = "messaging-v3-2";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -3702,7 +3694,8 @@
     } else {
       html += item("users", "ico-orange", "Matches", String(matchNames.length), "matchcards", false)
             + item("heart", "ico-gold", "Likes", String(likersCount()), "matchcards", false)
-            + item("send", "ico-violet", "Sent Likes", String(matchCardLists().sent.length), "matchcards", false);
+            + item("send", "ico-violet", "Sent Likes", String(matchCardLists().sent.length), "matchcards", false)
+            + item("lock", "ico-pink", "Blocked", String(matchCardLists().blocked.length), "matchcards", false);
     }
     bar.innerHTML = html;
     hydrateInlineIcons(bar);
@@ -3712,12 +3705,21 @@
     Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage='matchcards']"), function(b){
       b.addEventListener("click", function(){
         var lb = b.textContent || "";
-        if (lb.indexOf("Sent") >= 0) matchCardTab = "sent";
+        if (lb.indexOf("Blocked") >= 0) matchCardTab = "blocked";
+        else if (lb.indexOf("Sent") >= 0) matchCardTab = "sent";
         else if (lb.indexOf("Likes") >= 0) matchCardTab = "liked";
         else matchCardTab = "match";
         renderMatchCards();
       });
     });
+    if (currentPage === "matchcards") {
+      var _tabByLabel = { "Matches": "match", "Likes": "liked", "Sent Likes": "sent", "Blocked": "blocked" };
+      Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage='matchcards']"), function(b){
+        var _lbEl = b.querySelector(".qb-label");
+        var _lb = _lbEl ? _lbEl.textContent.trim() : "";
+        if (_tabByLabel[_lb] === matchCardTab) b.classList.add("mc-active");
+      });
+    }
     if (!updateDashBar._docBound) {
       document.addEventListener("click", function(e){
         var dd = $("notifDropdownEl"); if (!dd || dd.hidden) return;
@@ -4051,13 +4053,10 @@
     };
   }
   function renderMatchCards(){
-    var bar = $("matchCardBarEl"), grid = $("matchCardsGridEl"), emptyEl = $("matchCardsEmptyEl");
-    if (!bar || !grid) return;
+    var grid = $("matchCardsGridEl"), emptyEl = $("matchCardsEmptyEl");
+    if (!grid) return;
     var lists = matchCardLists();
-    var tabs = [["match", "Matches", lists.match.length], ["liked", "Likes", lists.liked.length], ["sent", "Sent likes", lists.sent.length], ["blocked", "Blocked", lists.blocked.length]];
-    if (!tabs.some(function(t){ return t[0] === matchCardTab; })) matchCardTab = "match";
-    bar.innerHTML = tabs.map(function(t){ return '<button type="button" role="tab" aria-selected="' + (t[0] === matchCardTab) + '" class="mc-tab' + (t[0] === matchCardTab ? ' sel' : '') + '" data-mctab="' + t[0] + '">' + t[1] + '<span class="mc-count">' + t[2] + '</span></button>'; }).join("");
-    Array.prototype.forEach.call(bar.querySelectorAll("[data-mctab]"), function(b){ b.addEventListener("click", function(){ matchCardTab = b.getAttribute("data-mctab"); renderMatchCards(); }); });
+    if (["match", "liked", "sent", "blocked"].indexOf(matchCardTab) < 0) matchCardTab = "match";
     var list = lists[matchCardTab] || [];
     var mode = matchCardTab === "liked" ? "liker" : (matchCardTab === "blocked" ? "blocked" : "dash");
     grid.innerHTML = list.map(function(m){ return profileCardHtml(m.profile, mode); }).join("");
