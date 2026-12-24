@@ -1173,17 +1173,18 @@
     <label for="dashFilterCountrySelect">Country</label>
     <select id="dashFilterCountrySelect" class="select"></select>
   </div>
-  <div class="fp-ages">
-    <div class="fp-field">
-      <label for="dashFilterAgeMin">Age from</label>
-      <select id="dashFilterAgeMin" class="select"><option value="18">18</option><option value="21">21</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option></select>
+  <div class="fp-field age-range" style="margin-bottom:12px;">
+    <div class="age-range-head"><label class="sf-label" for="dashFilterAgeMin" style="margin:0;">Age limit</label><span class="age-range-val"><span class="age-min-val">18</span> – <span class="age-max-val">45</span> yrs</span></div>
+    <div class="age-slider-wrap">
+      <div class="age-slider-track"></div>
+      <div class="age-slider-fill"></div>
+      <input type="range" class="age-range-input" id="dashFilterAgeMin" min="18" max="99" step="1" value="18" aria-label="Minimum age">
+      <input type="range" class="age-range-input" id="dashFilterAgeMax" min="18" max="99" step="1" value="45" aria-label="Maximum age">
     </div>
-    <div class="fp-field">
-      <label for="dashFilterAgeMax">Age to</label>
-      <select id="dashFilterAgeMax" class="select"><option value="21">21</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option><option value="99" selected>99</option></select>
-    </div>
+    <div class="age-range-scale"><span>18</span><span>99</span></div>
   </div>
   <div class="fp-checks">
+    <label><input type="checkbox" id="dashFilterPhotoInput"> With photo only</label>
     <label><input type="checkbox" id="dashSameCountryInput"> My country only</label>
     <label><input type="checkbox" id="dashFilterVerifiedInput"> Verified only</label>
     <label><input type="checkbox" id="dashFilterOnlineInput"> Online now</label>
@@ -1733,17 +1734,18 @@
           <input id="searchInput" class="input" placeholder="e.g. Ayesha, London…" autocomplete="off" name="discover-search">
         </div>
         <div class="sf-field age-range">
-          <div class="age-range-head"><label class="sf-label" for="filterAgeMin" style="margin:0;">Age range</label><span class="age-range-val"><span class="age-min-val">18</span> – <span class="age-max-val">35</span> yrs</span></div>
+          <div class="age-range-head"><label class="sf-label" for="filterAgeMin" style="margin:0;">Age limit</label><span class="age-range-val"><span class="age-min-val">18</span> – <span class="age-max-val">45</span> yrs</span></div>
           <div class="age-slider-wrap">
             <div class="age-slider-track"></div>
             <div class="age-slider-fill"></div>
             <input type="range" class="age-range-input" id="filterAgeMin" min="18" max="99" step="1" value="18" aria-label="Minimum age">
-            <input type="range" class="age-range-input" id="filterAgeMax" min="18" max="99" step="1" value="35" aria-label="Maximum age">
+            <input type="range" class="age-range-input" id="filterAgeMax" min="18" max="99" step="1" value="45" aria-label="Maximum age">
           </div>
           <div class="age-range-scale"><span>18</span><span>99</span></div>
         </div>
         <div class="sf-field">
           <span class="sf-label">More filters</span>
+          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="filterPhotoInput"> With photo only</label>
           <label class="sf-check-row"><input type="checkbox" class="sf-check" id="filterVerifiedInput"> Verified only</label>
           <label class="sf-check-row"><input type="checkbox" class="sf-check" id="filterOnlineInput"> Online now</label>
         </div>
@@ -3615,6 +3617,7 @@
       search: pick("dashSearchInput","searchInput"),
       ageMin: pick("dashFilterAgeMin","filterAgeMin"),
       ageMax: pick("dashFilterAgeMax","filterAgeMax"),
+      photo: pick("dashFilterPhotoInput","filterPhotoInput"),
       verified: pick("dashFilterVerifiedInput","filterVerifiedInput"),
       online: pick("dashFilterOnlineInput","filterOnlineInput"),
       count: pick("dashDiscoverCountEl","discoverCountEl"),
@@ -3635,7 +3638,8 @@
     var sameOnly = !!(ctx.sameOnly && ctx.sameOnly.checked);
     var q = ((ctx.search && ctx.search.value) || "").toLowerCase().trim();
     var ageMin = parseInt((ctx.ageMin || {}).value, 10) || 18;
-    var ageMax = parseInt((ctx.ageMax || {}).value, 10) || 99;
+    var ageMax = parseInt((ctx.ageMax || {}).value, 10) || 45;
+    var photoOnly = !!(ctx.photo && ctx.photo.checked);
     var verifiedOnly = !!(ctx.verified && ctx.verified.checked);
     var onlineOnly = !!(ctx.online && ctx.online.checked);
     var list = allProfilesForRole().filter(function(p){
@@ -3643,6 +3647,7 @@
       if (sameOnly && p.country !== accountCountry) return false;
       if (fCountry && p.country !== fCountry) return false;
       if (p.age < ageMin || p.age > ageMax) return false;
+      if (photoOnly && !(p.photos && p.photos.length)) return false;
       if (verifiedOnly && !p.verified) return false;
       if (onlineOnly && !p.online) return false;
       if (q && (p.name + " " + p.city + " " + countryName(p.country)).toLowerCase().indexOf(q) < 0) return false;
@@ -4095,7 +4100,7 @@
     var syncAgeRange = function(minEl, maxEl){
       if (!minEl || !maxEl) return;
       var wrap = minEl.closest ? minEl.closest(".age-range") : null;
-      var mn = parseInt(minEl.value, 10) || 18, mx = parseInt(maxEl.value, 10) || 35;
+      var mn = parseInt(minEl.value, 10) || 18, mx = parseInt(maxEl.value, 10) || 45;
       if (wrap) {
         var fill = wrap.querySelector(".age-slider-fill");
         if (fill) { fill.style.left = (((mn - 18) / 81) * 100) + "%"; fill.style.width = (((mx - mn) / 81) * 100) + "%"; }
@@ -4108,19 +4113,20 @@
       var mnEl = $(minId), mxEl = $(maxId);
       if (!mnEl || !mxEl) return;
       mnEl.addEventListener("input", function(){
-        var a = parseInt(mnEl.value, 10) || 18, b = parseInt(mxEl.value, 10) || 35;
+        var a = parseInt(mnEl.value, 10) || 18, b = parseInt(mxEl.value, 10) || 45;
         if (a >= b) { a = Math.max(18, b - 1); mnEl.value = a; }
         syncAgeRange(mnEl, mxEl);
         if (onChange) onChange();
       });
       mxEl.addEventListener("input", function(){
-        var a = parseInt(mnEl.value, 10) || 18, b = parseInt(mxEl.value, 10) || 35;
+        var a = parseInt(mnEl.value, 10) || 18, b = parseInt(mxEl.value, 10) || 45;
         if (b <= a) { b = Math.min(99, a + 1); mxEl.value = b; }
         syncAgeRange(mnEl, mxEl);
         if (onChange) onChange();
       });
       syncAgeRange(mnEl, mxEl);
     };
+    bindAgeRange("dashFilterAgeMin", "dashFilterAgeMax", null);
     bindAgeRange("filterAgeMin", "filterAgeMax", function(){ renderDiscover(); });
     function bindDiscoverFilters(prefix){
       var P = prefix || "";
@@ -4129,6 +4135,7 @@
       var sc = $(id("sameCountryInput")); if (sc) sc.addEventListener("change", renderDiscover);
       var si = $(id("searchInput")); if (si) si.addEventListener("input", renderDiscover);
       ["filterAgeMin","filterAgeMax"].forEach(function(name){ var el=$(id(name)); if (el) el.addEventListener("change", renderDiscover); });
+      var ph = $(id("filterPhotoInput")); if (ph) ph.addEventListener("change", renderDiscover);
       var vf = $(id("filterVerifiedInput")); if (vf) vf.addEventListener("change", renderDiscover);
       var on = $(id("filterOnlineInput")); if (on) on.addEventListener("change", renderDiscover);
       var clr = $(id("clearFiltersBtn")); if (clr) clr.addEventListener("click", function(){
@@ -4136,7 +4143,8 @@
         var b=$(id("sameCountryInput")); if(b) b.checked=false;
         var c=$(id("searchInput")); if(c) c.value="";
         var d=$(id("filterAgeMin")); if(d) d.value="18";
-        var e=$(id("filterAgeMax")); if(e) e.value="35";
+        var e=$(id("filterAgeMax")); if(e) e.value="45";
+        var p=$(id("filterPhotoInput")); if(p) p.checked=false;
         var f=$(id("filterVerifiedInput")); if(f) f.checked=false;
         var g=$(id("filterOnlineInput")); if(g) g.checked=false;
         syncAgeRange($(id("filterAgeMin")), $(id("filterAgeMax")));
@@ -4155,6 +4163,7 @@
       copyVal("dashSearchInput", "searchInput");
       copyVal("dashFilterAgeMin", "filterAgeMin");
       copyVal("dashFilterAgeMax", "filterAgeMax");
+      copyChk("dashFilterPhotoInput", "filterPhotoInput");
       copyChk("dashFilterVerifiedInput", "filterVerifiedInput");
       copyChk("dashFilterOnlineInput", "filterOnlineInput");
       syncAgeRange($("filterAgeMin"), $("filterAgeMax"));
@@ -4168,9 +4177,11 @@
       setChk("dashSameCountryInput", false);
       setVal("dashSearchInput", "");
       setVal("dashFilterAgeMin", "18");
-      setVal("dashFilterAgeMax", "99");
+      setVal("dashFilterAgeMax", "45");
+      setChk("dashFilterPhotoInput", false);
       setChk("dashFilterVerifiedInput", false);
       setChk("dashFilterOnlineInput", false);
+      syncAgeRange($("dashFilterAgeMin"), $("dashFilterAgeMax"));
       toast("Form reset.");
     });
     // Find People side drawer: hover, click or tap opens; click/tap outside closes; values always stay intact.
