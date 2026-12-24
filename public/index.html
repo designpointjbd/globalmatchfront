@@ -2723,7 +2723,7 @@
     if (page === "settings") renderSettings();
     if (page === "discover") { renderDiscover(); loadDiscover().then(function(){ if (currentPage === "discover") renderDiscover(); }); }
     if (page === "liked") { renderLiked(); if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers().then(function(){ if (currentPage === "liked") renderLiked(); }); else { S.likers = []; renderLiked(); } }
-    if (page === "matches") { renderMatches(); if (openChatName) { if (threads[openChatName]) renderChat(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
+    if (page === "matches") { renderMatches(); if (openChatName) { if (threads[openChatName]) renderChatMessages(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
     if (page === "package") renderPackagePage();
     if (page.indexOf("admin") === 0) { renderAdmin(); loadAdminData(); }
   }
@@ -2864,7 +2864,7 @@
   }
   async function loadDiscover(){ try { var r = await rpc("discover", {}); S.discover = (r && r.profiles) || []; rebuildCachesAll(); } catch(e) {} }
   async function loadLikers(){ try { var r = await rpc("likers", {}); S.likers = (r && r.profiles) || []; rebuildCachesAll(); } catch(e) { S.likers = []; } try { updateDashBar(); } catch(e) {} }
-  async function loadMatches(){ try { var r = await rpc("matches", {}); S.matches = (r && r.matches) || []; rebuildCachesAll(); } catch(e) {} try { updateDashBar(); } catch(e) {} }
+  async function loadMatches(){ try { var r = await rpc("matches", {}); S.matches = [].concat((r && r.matches) || [], (r && r.likes) || [], (r && r.sent_likes) || [], (r && r.ignored) || []); rebuildCachesAll(); } catch(e) {} try { updateDashBar(); } catch(e) {} }
   var _seenNotifIds = {};
   function showTopNotifToast(n){
     if (!n || !n.id || _seenNotifIds[n.id]) return;
@@ -2910,9 +2910,9 @@
       var r = await rpc("thread", { withId: p.id });
       threads[name] = r.messages || [];
       if (r.with) S.byName[name] = r.with;
-      if (openChatName === name) renderChat(name);
+      if (openChatName === name) renderChatMessages(name);
       renderMatches();
-    } catch(e) {}
+    } catch(e) { var ce = $("chatErrorEl"); if (ce) ce.textContent = e.message || "Could not load messages."; }
   }
   async function refreshAllData(){
     var jobs = [loadNotifications(), loadMatches()];
@@ -3736,7 +3736,7 @@
       } else {
         actions = '<span class="ignored-status">Blocked/Ignored</span>';
       }
-      return '<div class="profile-card">' +
+      return '<div class="profile-card" data-name="' + esc(p.name) + '">' +
         '<div class="profile-avatar">' + photo + '</div>' +
         '<div class="profile-body">' +
         '<h3 style="margin:4px 0 2px;">' + esc(p.name) + ', ' + esc(p.age) + '</h3>' +
@@ -3798,15 +3798,8 @@
       b.addEventListener('click', function(){
         var name = b.getAttribute('data-name');
         if (!name) return;
-        // Trigger like
-        var likeBtns = document.querySelectorAll('#likedContentEl [data-act="like"]');
-        // Find and click the like button
-        var likeCard = document.querySelector('.profile-card h3:contains("' + name + '")');
-        if (likeCard) {
-          var card = likeCard.closest('.profile-card');
-          var likeBtn = card.querySelector('.like-btn:not(.liked)');
-          if (likeBtn) likeBtn.click();
-        }
+        doLike(name);
+        loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); });
       });
     });
     // Pass buttons
@@ -3814,8 +3807,12 @@
       b.addEventListener('click', function(){
         var name = b.getAttribute('data-name');
         if (!name) return;
-        rpc("pass", { toId: null }).catch(function(){});
-        toast('Passed ' + name + '.');
+        var p = findProfile(name); if (!p) return;
+        passedNames[name] = true;
+        rpc("pass", { toId: p.id }).then(function(){
+          toast('Passed ' + name + '.');
+          loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); });
+        }).catch(function(e){ toast(e.message || "Could not pass."); });
       });
     });
     // Block buttons
@@ -3823,12 +3820,14 @@
       b.addEventListener('click', function(){
         var name = b.getAttribute('data-name');
         if (!name) return;
+        var p = findProfile(name); if (!p) return;
         if (window.confirm('Block ' + name + '? You will no longer see each other and any match will end.')) {
-          rpc("blockUser", { toId: null }).then(function(){
+          rpc("blockUser", { toId: p.id }).then(function(){
             toast(name + ' blocked.');
-            // Refresh the page to update blocks
-            setTimeout(function(){ window.location.reload(); }, 500);
-          });
+            if (openChatName === name) closeChat();
+            loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); });
+            loadDiscover();
+          }).catch(function(e){ toast(e.message || "Could not block."); });
         }
       });
     });
@@ -3847,9 +3846,12 @@
     
     // Click handlers for profile cards
     Array.prototype.forEach.call(list.querySelectorAll('.profile-card'), function(card){
-      card.querySelector('.profile-avatar, .profile-body h3').addEventListener('click', function(){
-        var name = card.querySelector('h3').textContent.trim();
-        openChat(name);
+      var target = card.querySelector('.profile-avatar, .profile-body h3');
+      if (!target) return;
+      target.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var name = card.getAttribute('data-name');
+        if (name) openChat(name);
       });
     });
     
@@ -3908,8 +3910,9 @@
     else if (lastSeen && isFinite(diffMinutes) && diffMinutes < 1440) status = "Last seen " + Math.floor(diffMinutes/60) + "h " + diffMinutes%60 + "m ago";
     else if (lastSeen && isFinite(diffMinutes)) status = "Last seen " + Math.floor(diffMinutes/1440) + "d ago";
     $("chatHeaderStatus").textContent = status;
-    // Render message threads
+    // Render message threads (cached first, then refresh from the server)
     renderChatMessages(name);
+    loadThread(name);
     // Focus input
     $("chatInput").focus();
   }
@@ -3953,7 +3956,7 @@
           '</div>';
       }
       var replyBtn = isMe ? '' : '<button class="reply-btn" data-react-to="' + m.id + '" title="Reply">↩</button>';
-      var bubbleInner = '<div class="bubble-content">' + esc(m.text) + '</div>' + replyBtn + reactionButtons + '<div class="bubble-time">' + (m.text.substring(0,20) + (m.text.length > 20 ? '...' : '')) + '</div>';
+      var bubbleInner = '<div class="bubble-content">' + esc(m.text) + '</div>' + replyBtn + reactionButtons + '<div class="bubble-time">' + esc(relTime(m.ts)) + '</div>';
       bubble.innerHTML = bubbleInner;
       box.appendChild(bubble);
     });
@@ -3972,12 +3975,12 @@
     if (e.target && e.target.classList.contains('react-emoji')) {
       var react = e.target.getAttribute('data-react');
       // Send reaction
-      var currentChat = Object.keys(threads).find(k => !threads[k].length === false);
-      if (currentChat && openChatName) {
-        rpc("sendMessage", { toId: findProfile(openChatName).id, text: react }).then(function(){
-          // Update UI
+      var prof = openChatName ? findProfile(openChatName) : null;
+      if (prof) {
+        rpc("sendMessage", { toId: prof.id, text: react }).then(function(r){
+          if (r && r.message) { threads[openChatName] = threads[openChatName] || []; threads[openChatName].push(r.message); }
           renderChatMessages(openChatName);
-        });
+        }).catch(function(e){ toast(e.message || "Could not react."); });
       }
     }
   });
@@ -4030,7 +4033,7 @@
       if (r.messagesLeft != null) { messagesLeft = r.messagesLeft; if (SESS.me) SESS.me.messagesLeft = messagesLeft; }
       if (r.likesLeft != null) { likesLeft = r.likesLeft; if (SESS.me) SESS.me.likesLeft = likesLeft; }
       input.value = "";
-      renderChat(openChatName);
+      renderChatMessages(openChatName);
       loadMatches();
       renderNav();
     }).catch(function(e){ $("chatErrorEl").textContent = e.message || "Could not send."; });
