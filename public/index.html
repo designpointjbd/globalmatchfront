@@ -1057,6 +1057,46 @@
     flex: 0 0 220px;
   }
 }
+  /* Find People overlay side drawer — floats above content with zero layout shift */
+  #findPeopleTab {
+    position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+    z-index: 94; border: 1px solid var(--line); border-right: 0;
+    background: linear-gradient(160deg, var(--primary), var(--accent)); color: #fff;
+    border-radius: 14px 0 0 14px; padding: 13px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    writing-mode: vertical-rl; text-orientation: mixed;
+    font: 700 12px/1.1 inherit; letter-spacing: .06em;
+    box-shadow: -4px 4px 18px rgba(40,0,20,.22); cursor: pointer;
+    transition: padding-right .2s ease, opacity .2s ease;
+  }
+  #findPeopleTab[hidden] { display: none !important; }
+  #findPeopleTab svg { width: 16px; height: 16px; flex: none; }
+  #findPeopleTab:hover { padding-right: 12px; }
+  body.gm-drawer-open #findPeopleTab { opacity: 0; pointer-events: none; }
+  #findPeopleDrawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(340px, 90vw); z-index: 96;
+    background: var(--surface); border-left: 1px solid var(--line);
+    box-shadow: -12px 0 40px rgba(40,0,20,.25);
+    border-radius: 16px 0 0 16px; padding: 16px; box-sizing: border-box;
+    transform: translateX(105%); visibility: hidden; pointer-events: none;
+    transition: transform .28s ease, visibility .28s;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  #findPeopleDrawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+  .fp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .fp-head h3 { margin: 0; font-size: 17px; }
+  .fp-close { border: 0; background: var(--bg); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 19px; line-height: 1; flex: none; }
+  .fp-field { margin-bottom: 10px; }
+  .fp-field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+  .fp-field .input, .fp-field .select { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 10px; font-size: 14px; }
+  .fp-ages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fp-checks { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 12px; font-size: 13px; }
+  .fp-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 500; }
+  .fp-checks input { accent-color: var(--primary); width: 15px; height: 15px; margin: 0; }
+  .fp-actions { display: flex; gap: 8px; align-items: center; }
+  .fp-actions .btn-search { flex: 1; justify-content: center; padding: 10px 14px; font-size: 14px; }
+  @media (max-width: 639px) { #findPeopleTab { padding: 12px 6px; font-size: 11px; } }
 </style>
 <script>
   (function(){
@@ -1118,6 +1158,41 @@
   </span>
 </div>
 <button type="button" class="menu-btn hero-menu" id="menuBtnHero" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menuPanelEl"><span class="menu-ico-hamburger" id="menuHamburgerEl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span><span class="menu-user-avatar" id="menuUserAvatarEl" aria-hidden="true"><img class="menu-user-photo" id="menuUserPhotoEl" alt="" hidden><span class="menu-user-initials" id="menuUserInitialsEl"></span></span></button>
+
+<button type="button" id="findPeopleTab" aria-label="Find People" title="Find People" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+  <span>Find People</span>
+</button>
+<aside id="findPeopleDrawer" aria-label="Find People" aria-hidden="true">
+  <div class="fp-head"><h3>Find People</h3><button type="button" class="fp-close" id="fpCloseBtn" aria-label="Close Find People">&times;</button></div>
+  <div class="fp-field">
+    <label for="dashSearchInput">Name or city</label>
+    <input id="dashSearchInput" class="input" placeholder="e.g. Ayesha, London…" autocomplete="off" name="dash-search">
+  </div>
+  <div class="fp-field">
+    <label for="dashFilterCountrySelect">Country</label>
+    <select id="dashFilterCountrySelect" class="select"></select>
+  </div>
+  <div class="fp-ages">
+    <div class="fp-field">
+      <label for="dashFilterAgeMin">Age from</label>
+      <select id="dashFilterAgeMin" class="select"><option value="18">18</option><option value="21">21</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option></select>
+    </div>
+    <div class="fp-field">
+      <label for="dashFilterAgeMax">Age to</label>
+      <select id="dashFilterAgeMax" class="select"><option value="21">21</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="50">50</option><option value="99" selected>99</option></select>
+    </div>
+  </div>
+  <div class="fp-checks">
+    <label><input type="checkbox" id="dashSameCountryInput"> My country only</label>
+    <label><input type="checkbox" id="dashFilterVerifiedInput"> Verified only</label>
+    <label><input type="checkbox" id="dashFilterOnlineInput"> Online now</label>
+  </div>
+  <div class="fp-actions">
+    <button type="button" class="btn btn-ghost btn-small" id="dashClearFiltersBtn">Reset</button>
+    <button type="button" class="btn-search" id="dashSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>Search</button>
+  </div>
+</aside>
 
 <div class="wrap">
 
@@ -1806,46 +1881,6 @@
     <div id="dashNotifRowEl" class="card" style="margin:0 0 12px; display:none;"></div>
 
     <div id="dashPromptEl"></div>
-
-    <div class="card search-form" style="margin:0 0 14px;">
-      <div class="search-form-head">
-        <h3>Find people</h3>
-      </div>
-      <div id="dashDiscoverBannerEl"></div>
-      <div class="search-grid">
-        <div class="sf-field">
-          <label for="dashFilterCountrySelect">Country</label>
-          <select id="dashFilterCountrySelect" class="select"></select>
-          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="dashSameCountryInput"> My country only</label>
-        </div>
-        <div class="sf-field sf-wide">
-          <label for="dashSearchInput">Search name or city</label>
-          <input id="dashSearchInput" class="input" placeholder="e.g. Ayesha, London…" autocomplete="off" name="dash-search">
-        </div>
-        <div class="sf-field age-range">
-          <div class="age-range-head"><label class="sf-label" for="dashFilterAgeMin" style="margin:0;">Age range</label><span class="age-range-val"><span class="age-min-val">18</span> – <span class="age-max-val">35</span> yrs</span></div>
-          <div class="age-slider-wrap">
-            <div class="age-slider-track"></div>
-            <div class="age-slider-fill"></div>
-            <input type="range" class="age-range-input" id="dashFilterAgeMin" min="18" max="99" step="1" value="18" aria-label="Minimum age">
-            <input type="range" class="age-range-input" id="dashFilterAgeMax" min="18" max="99" step="1" value="35" aria-label="Maximum age">
-          </div>
-          <div class="age-range-scale"><span>18</span><span>99</span></div>
-        </div>
-        <div class="sf-field">
-          <span class="sf-label">More filters</span>
-          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="dashFilterVerifiedInput"> Verified only</label>
-          <label class="sf-check-row"><input type="checkbox" class="sf-check" id="dashFilterOnlineInput"> Online now</label>
-        </div>
-      </div>
-      <div class="search-actions">
-        <button type="button" class="btn btn-ghost btn-small" id="dashClearFiltersBtn">Reset form</button>
-        <button type="button" class="btn-search" id="dashSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>Search people</button>
-      </div>
-      <p id="dashDiscoverCountEl" class="muted" style="margin:10px 0 0;"></p>
-    </div>
-
-
 
     <div class="section-head"><h3><span class="sec-ico ico-gold" data-ico="heart"></span>Featured Profiles</h3></div>
     <div id="dashFeaturedEl" class="profile-grid"></div>
@@ -2614,6 +2649,37 @@
   var GUEST_ONLY_PAGES = ["forgot","reset"];
   var SESSION_RESTORING = false;
   var RESUME_RETRIES = 0;
+  var fpTab = $("findPeopleTab"), fpDrawer = $("findPeopleDrawer");
+  var fpOpen = false, fpPeeked = false;
+  function openFindPeople(){
+    if (!fpDrawer || (fpTab && fpTab.hidden)) return;
+    fpOpen = true;
+    fpDrawer.classList.add("open");
+    fpDrawer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("gm-drawer-open");
+    try { localStorage.setItem("gm_find_people_seen", "1"); } catch(e) {}
+  }
+  function closeFindPeople(){
+    if (!fpDrawer) return;
+    fpOpen = false;
+    fpDrawer.classList.remove("open");
+    fpDrawer.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("gm-drawer-open");
+  }
+  function syncFindPeopleTab(){
+    if (!fpTab) return;
+    var r = ROLES[role];
+    var show = currentPage === "dashboard" && r && (r.isMale || r.isFemale);
+    fpTab.hidden = !show;
+    if (!show) closeFindPeople();
+  }
+  function maybePeekFindPeople(){
+    if (fpPeeked || currentPage !== "dashboard" || SESSION_RESTORING) return;
+    fpPeeked = true;
+    var seen = false; try { seen = localStorage.getItem("gm_find_people_seen") === "1"; } catch(e) {}
+    if (seen) return;
+    setTimeout(function(){ if (currentPage === "dashboard") openFindPeople(); }, 700);
+  }
   function showPage(page){
     if (page === "pricing" && !PRICING_PAGE_ENABLED) {
       showPage("landing");
@@ -2640,11 +2706,13 @@
       var el = $("page-" + p); if (el) el.hidden = (p !== page);
     });
     renderNav();
+    syncFindPeopleTab();
     requestAnimationFrame(fitChrome);
     window.scrollTo({top:0, behavior:"smooth"});
     if (page === "forgot") { var fw = $("forgotWrapEl"), fs = $("forgotSentEl"), fe = $("forgotErrorEl"); if (fw) fw.hidden = false; if (fs) fs.hidden = true; if (fe) fe.textContent = ""; }
     if (page === "reset") { var rw = $("resetWrapEl"), rd = $("resetDoneEl"), re = $("resetErrorEl"), rem = $("resetEmailInput"); if (rw) rw.hidden = false; if (rd) rd.hidden = true; if (re) re.textContent = ""; if (rem && demoResetEmail) rem.value = demoResetEmail; }
     if (SESSION_RESTORING) return; // cached role is only for hiding guest UI; wait for token verification before loading data
+    maybePeekFindPeople();
         if (page === "dashboard") {
           renderDashboard();
           loadDiscover().then(function(){ if (currentPage === "dashboard") renderDashboard(); });
@@ -4053,7 +4121,6 @@
       });
       syncAgeRange(mnEl, mxEl);
     };
-    bindAgeRange("dashFilterAgeMin", "dashFilterAgeMax", null);
     bindAgeRange("filterAgeMin", "filterAgeMax", function(){ renderDiscover(); });
     function bindDiscoverFilters(prefix){
       var P = prefix || "";
@@ -4101,12 +4168,27 @@
       setChk("dashSameCountryInput", false);
       setVal("dashSearchInput", "");
       setVal("dashFilterAgeMin", "18");
-      setVal("dashFilterAgeMax", "35");
+      setVal("dashFilterAgeMax", "99");
       setChk("dashFilterVerifiedInput", false);
       setChk("dashFilterOnlineInput", false);
-      syncAgeRange($("dashFilterAgeMin"), $("dashFilterAgeMax"));
       toast("Form reset.");
     });
+    // Find People side drawer: hover, click or tap opens; click/tap outside closes; values always stay intact.
+    var fpCloseBtn = $("fpCloseBtn");
+    if (fpTab) {
+      fpTab.addEventListener("mouseenter", openFindPeople);
+      fpTab.addEventListener("click", function(ev){ ev.stopPropagation(); openFindPeople(); });
+      fpTab.addEventListener("touchstart", function(ev){ ev.stopPropagation(); openFindPeople(); }, {passive:true});
+    }
+    if (fpCloseBtn) fpCloseBtn.addEventListener("click", function(ev){ ev.stopPropagation(); closeFindPeople(); });
+    if (fpDrawer) fpDrawer.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    document.addEventListener("pointerdown", function(ev){
+      if (!fpOpen) return;
+      if (fpDrawer && fpDrawer.contains(ev.target)) return;
+      if (fpTab && fpTab.contains(ev.target)) return;
+      closeFindPeople();
+    }, true);
+    document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && fpOpen) closeFindPeople(); });
     var chatSendBtn = $("chatSendBtn");
     var chatInput = $("chatInput");
     if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
