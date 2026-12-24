@@ -301,6 +301,9 @@
   .pm-body{padding-top:14px;text-align:left;}
   .pm-body h3{margin:2px 0 3px;font-size:22px;}
   .pm-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .pm-blocked-label{display:inline-flex;align-items:center;gap:6px;background:#fde8e8;color:#c81e1e;border:1px solid #f5b5b5;font-weight:800;font-size:13px;border-radius:999px;padding:5px 13px;margin-top:9px;}
+  .conv-chat-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0;flex:none;}
+  .conv-chat-btn:hover{border-color:var(--primary);}
   .pm-bio{line-height:1.5;margin:12px 0 0;}
   .pm-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .pm-tag{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;}
@@ -2211,7 +2214,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "messenger-ui-1";
+  window.__gmBuild = "blocked-labels-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -3731,6 +3734,7 @@
     var onlineOnly = !!(ctx.online && ctx.online.checked);
     var list = allProfilesForRole().filter(function(p){
       if (passedNames[p.name]) return false;
+      if (isBlockedProfile(p)) return false;
       if (sameOnly && p.country !== accountCountry) return false;
       if (fCountry && p.country !== fCountry) return false;
       if (p.age < ageMin || p.age > ageMax) return false;
@@ -3774,9 +3778,23 @@
       if (b) b.addEventListener("click", function(){ showPage("package"); });
       return;
     }
-    wrap.innerHTML = S.likers.map(function(p){ return profileCardHtml(p, "liker"); }).join("") || "<p class='muted'>Nobody new has liked you yet. Keep your profile complete and stay active.</p>";
+    var visibleLikers = (S.likers || []).filter(function(p){ return !isBlockedProfile(p); });
+    wrap.innerHTML = visibleLikers.map(function(p){ return profileCardHtml(p, "liker"); }).join("") || "<p class='muted'>Nobody new has liked you yet. Keep your profile complete and stay active.</p>";
     bindCardButtons(wrap);
   }
+  function blockedProfileIds(){
+    var ids = {};
+    ((SESS.me && SESS.me.blocked) || []).forEach(function(b){ if (b && b.id) ids[String(b.id)] = true; });
+    (S.matches || []).forEach(function(m){ if (m.type === 'ignored' && m.profile && m.profile.id) ids[String(m.profile.id)] = true; });
+    return ids;
+  }
+  function blockedProfileNames(){
+    var names = {};
+    ((SESS.me && SESS.me.blocked) || []).forEach(function(b){ if (b && b.name) names[b.name] = true; });
+    (S.matches || []).forEach(function(m){ if (m.type === 'ignored' && m.profile && m.profile.name) names[m.profile.name] = true; });
+    return names;
+  }
+  function isBlockedProfile(p){ return !!(p && (blockedProfileIds()[String(p.id || "")] || blockedProfileNames()[p.name])); }
   function renderMatches(){
     var matches = S.matches || [];
     function convAvatar(m){
@@ -3814,10 +3832,17 @@
         '</div>' +
         '<div class="conv-meta"><span class="conv-time">' + esc(convTime(m.lastAt)) + '</span>' +
         (unread > 0 ? '<span class="conv-unread">' + (unread > 99 ? "99+" : unread) + '</span>' : '') +
+        ((m.type === 'match' || m.type === 'like_received') ? '<button type="button" class="conv-chat-btn" data-chat="' + esc(p.name) + '" title="Message ' + esc(p.name) + '">💬</button>' : '') +
         '</div></div>';
     }
     function byType(t){ return matches.filter(function(m){ return m.type === t; }); }
-    var matchList = byType('match'), likerList = byType('like_received'), sentList = byType('like_sent'), ignoredList = byType('ignored');
+    var blockedIds = blockedProfileIds(), blockedNames = blockedProfileNames();
+    function isBlockedEntry(m){ return !!(m.profile && (blockedIds[String(m.profile.id || "")] || blockedNames[m.profile.name])); }
+    function isPassedEntry(m){ return !!(m.profile && (((SESS.me && SESS.me.passedIds) || []).indexOf(String(m.profile.id || "")) >= 0 || passedNames[m.profile.name])); }
+    var matchList = byType('match').filter(function(m){ return !isBlockedEntry(m); });
+    var likerList = byType('like_received').filter(function(m){ return !isBlockedEntry(m); });
+    var sentList = byType('like_sent').filter(function(m){ return !isBlockedEntry(m); });
+    var ignoredList = byType('ignored').filter(function(m){ return !isPassedEntry(m); });
     var total = matches.filter(function(m){ return ['match','like_received','like_sent','ignored'].indexOf(m.type) >= 0; }).length;
     var list = $("matchesListEl"); if (!list) return;
     function rows(arr){ return arr.map(convRow).join(""); }
@@ -3829,7 +3854,7 @@
       else html += '<div class="msg-sec-note">No matches yet — mutual likes can message each other.</div>';
       if (likerList.length) html += '<div class="msg-sec">Liked you</div>' + rows(likerList);
       if (sentList.length) html += '<div class="msg-sec">Sent likes</div>' + rows(sentList);
-      if (ignoredList.length) html += '<div class="msg-sec">Ignored</div>' + rows(ignoredList);
+      if (ignoredList.length) html += '<div class="msg-sec">Blocked</div>' + rows(ignoredList);
     }
     list.innerHTML = html;
     var cntEl = $("msgConvCountEl");
@@ -3840,12 +3865,16 @@
     Array.prototype.forEach.call(list.querySelectorAll('.conv-row'), function(row){
       row.addEventListener('click', function(){
         var name = row.getAttribute('data-name'); if (!name) return;
-        var type = row.getAttribute('data-type');
-        if (type === 'like_sent') { toast('You can message each other once you both like each other.'); openProfileModal(name); return; }
-        if (type === 'ignored') { openProfileModal(name); return; }
+        openProfileModal(name);
+      });
+    });
+    Array.prototype.forEach.call(list.querySelectorAll('[data-chat]'), function(btn){
+      btn.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var name = btn.getAttribute('data-chat'); if (!name) return;
         matches.forEach(function(mm){ if (mm.profile && mm.profile.name === name) mm.unread = 0; });
         Array.prototype.forEach.call(list.querySelectorAll('.conv-row.active'), function(r){ r.classList.remove('active'); });
-        row.classList.add('active');
+        var rowEl = btn.closest ? btn.closest('.conv-row') : null; if (rowEl) rowEl.classList.add('active');
         openChat(name);
       });
     });
@@ -3892,6 +3921,7 @@
     var isMatch = matchNames.indexOf(name) >= 0;
     var likedYou = entry ? entry.likedYou === true : false;
     var chattable = isMatch || type === 'like_received' || (S.likers || []).some(function(x){ return x.name === name; });
+    var isBlocked = type === 'ignored' || isBlockedProfile(p);
     var hue = nameHue(p.name);
     var hero = (p.photos && p.photos[0])
       ? '<img id="pmHeroImg" src="' + esc(p.photos[0]) + '" alt="" class="pm-hero">'
@@ -3909,25 +3939,26 @@
     if (isMatch) badges += '<span class="badge badge-gold">★ Match</span>';
     else if (likedYou) badges += '<span class="badge badge-free">They like you</span>';
     if (type === 'like_sent') badges += '<span class="badge">Like sent</span>';
-    if (type === 'ignored') badges += '<span class="badge badge-danger">Blocked</span>';
+    // Blocked profiles get the red label under the name instead of a badge.
     var loc = [p.city, countryName(p.country), p.job].filter(Boolean).join(" · ");
     var tags = (p.hashtags && p.hashtags.length) ? '<div class="pm-tags">' + p.hashtags.map(function(t){ return '<span class="pm-tag">' + esc(t) + '</span>'; }).join("") + '</div>' : "";
     var msgBtn = "";
-    if (type === 'ignored') msgBtn = '<button type="button" class="btn" disabled>Blocked</button>';
+    if (isBlocked) msgBtn = '<button type="button" class="btn" disabled>Blocked</button>';
     else if (chattable) msgBtn = '<button type="button" class="btn btn-primary pm-msg-btn">💬 Message</button>';
     else if (type === 'like_sent') msgBtn = '<button type="button" class="btn" disabled>Waiting for them to like you back</button>';
     var likeBtn = "";
-    if (type !== 'ignored') likeBtn = likedNames[name]
+    if (!isBlocked) likeBtn = likedNames[name]
       ? '<span class="badge badge-free" style="align-self:center;">✓ Liked</span>'
       : '<button type="button" class="btn pm-like-btn">❤️ ' + (likedYou ? 'Like back' : 'Like') + '</button>';
-    var passBtn = type !== 'ignored' ? '<button type="button" class="btn btn-ghost pm-pass-btn">Pass</button>' : "";
-    var blockBtn = type !== 'ignored' ? '<button type="button" class="btn btn-ghost pm-block-btn">Block</button>' : "";
+    var passBtn = !isBlocked ? '<button type="button" class="btn btn-ghost pm-pass-btn">Pass</button>' : "";
+    var blockBtn = !isBlocked ? '<button type="button" class="btn btn-ghost pm-block-btn">Block</button>' : "";
     body.innerHTML =
       '<button type="button" class="pm-close" aria-label="Close">✕</button>' +
       hero + thumbs +
       '<div class="pm-body">' +
       '<h3>' + esc(p.name) + ', ' + esc(p.age) + '</h3>' +
       (loc ? '<div class="muted">' + esc(flagEmoji(p.country) + " ") + esc(loc) + '</div>' : '') +
+      (isBlocked ? '<div class="pm-blocked-label">🚫 Blocked</div>' : '') +
       (badges ? '<div class="pm-badges">' + badges + '</div>' : '') +
       (p.bio ? '<p class="pm-bio">' + esc(p.bio) + '</p>' : '') +
       tags +
