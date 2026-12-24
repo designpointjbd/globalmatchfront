@@ -326,6 +326,43 @@
   .pm-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .pm-tag{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;}
   .pm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+/* Messaging v2: ticks, reactions, emoji palette, sent-likes link */
+.chat-messages{gap:10px;padding-bottom:22px;}
+.ticks{font-size:11px;font-weight:800;letter-spacing:-2px;margin-left:5px;color:#8696a0;vertical-align:middle;}
+.ticks.read{color:#53bdeb;}
+.ticks.pending{letter-spacing:0;font-size:10px;}
+.bubble{position:relative;}
+.bubble-tools{position:absolute;top:50%;transform:translateY(-50%);display:flex;gap:3px;opacity:0;transition:opacity .15s;z-index:5;}
+.bubble.me .bubble-tools{left:-66px;}
+.bubble.them .bubble-tools{right:-66px;}
+.bubble:hover .bubble-tools,.bubble:focus-within .bubble-tools{opacity:1;}
+@media (hover:none){.bubble-tools{opacity:.8;}}
+.bubble-tool{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.bubble-tool:hover{color:var(--primary);border-color:var(--primary);}
+.react-pill{position:absolute;bottom:-11px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:14px;line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:4;cursor:pointer;}
+.bubble.me .react-pill{left:8px;}
+.bubble.them .react-pill{right:8px;}
+.react-pop{position:absolute;bottom:calc(100% + 8px);display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 8px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:20;}
+.bubble.me .react-pop{right:0;}
+.bubble.them .react-pop{left:0;}
+.react-opt{border:none;background:transparent;cursor:pointer;font-size:20px;line-height:1;padding:3px;border-radius:50%;transition:transform .12s;}
+.react-opt:hover{transform:scale(1.25);}
+.react-opt.sel{background:var(--bg);}
+.react-pop.below{bottom:auto;top:calc(100% + 8px);}
+.emoji-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.emoji-btn:hover{border-color:var(--primary);}
+.emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);margin-bottom:10px;max-width:360px;}
+.emoji-opt{border:none;background:transparent;cursor:pointer;font-size:22px;line-height:1.3;padding:4px 0;border-radius:10px;}
+.emoji-opt:hover{background:var(--bg);}
+.sent-link-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 12px;margin:8px 0 2px;border-radius:14px;border:1px dashed var(--line);background:transparent;color:var(--primary);font-weight:700;font-size:14px;cursor:pointer;flex-wrap:wrap;}
+.sent-link-row:hover{background:var(--bg);}
+.sent-link-row .sent-arrow{margin-left:auto;transition:transform .2s;color:var(--muted);font-size:16px;}
+.sent-link-row.open .sent-arrow{transform:rotate(180deg);}
+.sent-mini{display:flex;gap:10px;align-items:center;padding:7px 12px;border-radius:12px;cursor:pointer;}
+.sent-mini:hover{background:var(--bg);}
+.sent-mini .conv-ava{width:38px;height:38px;}
+.sent-mini-name{font-weight:700;font-size:14px;}
+.sent-mini-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media (max-width:760px){
     .matches-layout.msg-layout{grid-template-columns:1fr;}
     .msg-shell{height:calc(100svh - 195px);min-height:420px;}
@@ -1942,12 +1979,10 @@
 
   <!-- MATCHES & CHAT -->
   <section id="page-matches" hidden>
-    <h2 style="margin:4px 0 4px;">Matches &amp; messages</h2>
-    <p class="muted" style="margin:0 0 10px;">Mutual likes can message each other.</p>
     <div class="msg-shell" id="msgShellEl">
       <div class="matches-layout msg-layout">
         <div class="msg-list-pane">
-          <div class="msg-list-head"><strong>Conversations</strong><span id="msgConvCountEl" class="muted" style="font-size:13px;"></span></div>
+          <div class="msg-list-head"><strong>Conversations</strong></div>
           <div id="matchesListEl" class="msg-list"></div>
           <p id="noMatchesEl" class="muted" hidden>No matches yet.</p>
         </div>
@@ -1971,7 +2006,9 @@
               </div>
               <div class="chat-messages" id="chatMessagesEl"></div>
               <div class="chat-input-bar">
+                <div id="emojiPopEl" hidden></div>
                 <div class="msg-input-row">
+                  <button type="button" class="emoji-btn" id="emojiBtn" aria-label="Emoji" title="Emoji">😀</button>
                   <input id="chatInput" class="input msg-input" maxlength="500" placeholder="Type a message…" autocomplete="off">
                   <button type="button" class="msg-send-btn" id="chatSendBtn" aria-label="Send message" title="Send">➤</button>
                 </div>
@@ -2323,7 +2360,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "dashboard-minimal-1";
+  window.__gmBuild = "messaging-v2-2";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -3982,32 +4019,32 @@
       var dot = p.online ? '<span class="conv-dot"></span>' : '';
       return '<div class="conv-ava" data-profile="' + esc(p.name) + '" title="View profile">' + inner + dot + '</div>';
     }
-    function convPreview(m){
+    function convPreviewInfo(m){
       var th = threads[m.profile.name] || [];
-      if (th.length) { var lm = th[th.length - 1]; return (lm.from === "me" ? "You: " : "") + lm.text; }
-      if (m.type === 'ignored') return "Blocked";
-      if (m.type === 'like_sent' && (!m.lastText || m.lastText === "Say hello")) return "Waiting for them to like you back";
-      return m.lastText || "";
+      var fromMe = false, read = false, text = "";
+      if (th.length) { var lm = th[th.length - 1]; fromMe = lm.from === "me"; read = !!lm.read; text = (fromMe ? "You: " : "") + lm.text; }
+      else if (m.type === 'ignored') text = "Blocked";
+      else if (m.type === 'like_sent' && (!m.lastText || m.lastText === "Say hello")) text = "Waiting for them to like you back";
+      else { text = m.lastText || ""; fromMe = !!m.lastFromMe; read = !!m.lastRead; if (fromMe && text.indexOf("You: ") !== 0) text = "You: " + text; }
+      var ticks = (fromMe && m.type !== 'ignored') ? '<span class="ticks' + (read ? ' read' : '') + '" title="' + (read ? 'Read' : 'Sent') + '">✓✓</span> ' : "";
+      return { ticks: ticks, text: text };
     }
-    function convTime(ts){
-      if (!ts) return "";
-      var d = new Date(ts);
-      if (isNaN(d.getTime())) return "";
-      var now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      var diff = d - start;
-      if (diff >= 0) return d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
-      if (diff >= -86400000) return "Yesterday";
-      return d.toLocaleDateString([], {month:'short', day:'numeric'});
+    function sentMiniRow(m){
+      var p = m.profile;
+      var inner = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" class="conv-ava-img">' : '<span class="conv-ava-ini" style="background:linear-gradient(135deg,hsl(' + nameHue(p.name) + ' 70% 52%),hsl(' + ((nameHue(p.name) + 40) % 360) + ' 70% 40%))">' + esc(initials(p.name)) + '</span>';
+      var loc = [p.city, countryName(p.country)].filter(Boolean).join(", ");
+      return '<div class="sent-mini" data-sent-profile="' + esc(p.name) + '" title="View profile"><div class="conv-ava">' + inner + '</div><div style="min-width:0;"><div class="sent-mini-name">' + esc(p.name) + ', ' + esc(p.age) + '</div><div class="sent-mini-sub">' + esc(loc) + ' · Waiting for them to like you back</div></div></div>';
     }
     function convRow(m){
       var p = m.profile;
       var unread = Number(m.unread) || 0;
       var active = (openChatName === p.name) ? " active" : "";
+      var pv = convPreviewInfo(m);
       return '<div class="conv-row' + active + '" data-name="' + esc(p.name) + '" data-type="' + esc(m.type || "") + '">' +
         convAvatar(m) +
         '<div class="conv-main">' +
         '<div class="conv-name" data-profile="' + esc(p.name) + '" title="View profile">' + esc(p.name) + '</div>' +
-        '<div class="conv-preview">' + esc(convPreview(m)) + '</div>' +
+        '<div class="conv-preview">' + pv.ticks + esc(pv.text) + '</div>' +
         '</div>' +
         '<div class="conv-meta"><span class="conv-time">' + esc(convTime(m.lastAt)) + '</span>' +
         (unread > 0 ? '<span class="conv-unread">' + (unread > 99 ? "99+" : unread) + '</span>' : '') +
@@ -4025,19 +4062,31 @@
     var total = matches.filter(function(m){ return ['match','like_received','like_sent','ignored'].indexOf(m.type) >= 0; }).length;
     var list = $("matchesListEl"); if (!list) return;
     function rows(arr){ return arr.map(convRow).join(""); }
+    var chattable = matchList.concat(likerList);
+    function recentFirst(a, b){
+      var ta = a.lastAt ? new Date(a.lastAt).getTime() : 0;
+      var tb = b.lastAt ? new Date(b.lastAt).getTime() : 0;
+      if (tb !== ta) return tb - ta;
+      var am = a.type === 'match' ? 0 : 1, bm = b.type === 'match' ? 0 : 1;
+      if (am !== bm) return am - bm;
+      return String(a.profile.name).localeCompare(String(b.profile.name));
+    }
+    var onlineList = chattable.filter(function(m){ return m.profile && m.profile.online; }).sort(recentFirst);
+    var offlineList = chattable.filter(function(m){ return !(m.profile && m.profile.online); }).sort(recentFirst);
     var html = "";
     if (total === 0) {
       html = '<div class="msg-empty"><div class="msg-empty-ico">💬</div><strong>No matches yet</strong><p class="muted">Mutual likes can message each other — like people in Discover, and when you both like each other you can message here.</p></div>';
     } else {
-      if (matchList.length) html += '<div class="msg-sec">Matches</div>' + rows(matchList);
-      else html += '<div class="msg-sec-note">No matches yet — mutual likes can message each other.</div>';
-      if (likerList.length) html += '<div class="msg-sec">Liked you</div>' + rows(likerList);
-      if (sentList.length) html += '<div class="msg-sec">Sent likes</div>' + rows(sentList);
+      if (onlineList.length) html += '<div class="msg-sec">Online mutuals</div>' + rows(onlineList);
+      if (offlineList.length) html += '<div class="msg-sec">Offline mutuals</div>' + rows(offlineList);
+      if (!chattable.length) html += '<div class="msg-sec-note">No matches yet — mutual likes can message each other.</div>';
+      if (sentList.length) {
+        html += '<button type="button" class="sent-link-row' + (sentLikesOpen ? ' open' : '') + '" id="sentLikesLinkBtn"><span>❤️</span><span>Sent likes (' + sentList.length + ')</span><span style="font-weight:400;color:var(--muted);font-size:12.5px;">profiles you liked who have not liked back</span><span class="sent-arrow">⌄</span></button>';
+        if (sentLikesOpen) html += '<div>' + sentList.map(sentMiniRow).join("") + '</div>';
+      }
       if (ignoredList.length) html += '<div class="msg-sec">Blocked</div>' + rows(ignoredList);
     }
     list.innerHTML = html;
-    var cntEl = $("msgConvCountEl");
-    if (cntEl) { var cc = matchList.length + likerList.length; cntEl.textContent = cc ? "(" + cc + ")" : ""; }
     Array.prototype.forEach.call(list.querySelectorAll('[data-profile]'), function(el){
       el.addEventListener('click', function(ev){ ev.stopPropagation(); openProfileModal(el.getAttribute('data-profile')); });
     });
@@ -4057,6 +4106,11 @@
         openChat(name);
       });
     });
+    var slBtn = $("sentLikesLinkBtn");
+    if (slBtn) slBtn.addEventListener('click', function(){ sentLikesOpen = !sentLikesOpen; renderMatches(); });
+    Array.prototype.forEach.call(list.querySelectorAll('[data-sent-profile]'), function(el){
+      el.addEventListener('click', function(){ openProfileModal(el.getAttribute('data-sent-profile')); });
+    });
     var phEl = $("chatPlaceholder"), cmEl = $("chatMain"), phText = $("chatPlaceholderTextEl");
     var nmEl = $("noMatchesEl"); if (nmEl) nmEl.hidden = true;
     if (!openChatName) {
@@ -4072,6 +4126,7 @@
   // Chat state
   var chatState = "minimized"; // "minimized", "expanded"
   var openChatName = null;
+  var sentLikesOpen = false;
   
   // Header message button - shows counter, chat tray is initially closed
   var headerHtml = '<div id="chatHeader" class="chat-header" hidden>' +
@@ -4223,6 +4278,7 @@
     // Render message threads (cached first, then refresh from the server)
     renderChatMessages(name);
     loadThread(name);
+    var _ep = $("emojiPopEl"); if (_ep) { _ep.hidden = true; _ep.innerHTML = ""; }
     // Focus input
     $("chatInput").focus();
   }
@@ -4248,53 +4304,100 @@
     if (ph) ph.hidden = false;
   }
   
+  var REACT_EMOJIS = ["❤️", "👍", "😂", "😮", "😢", "🙏", "🔥", "👏"];
+  var COMPOSER_EMOJIS = ["😀", "😁", "😂", "🤣", "😊", "😍", "😘", "😎", "😢", "😭", "😡", "👍", "👎", "❤️", "🔥", "👏", "🙏", "🎉", "💯", "🤔", "😴", "🥰", "😜", "🤗", "💔", "⭐", "💪", "👌", "✌️", "🤝", "🌹", "☕", "🍕", "🎂", "⚽", "🚗", "🏠", "💰", "📸", "🎵"];
+  function reactionKey(name, mid){ return "gm_react_" + (SESS.me && SESS.me.id ? SESS.me.id : "me") + "_" + name + "_" + mid; }
+  function getReaction(name, mid){ if (!mid) return ""; try { return localStorage.getItem(reactionKey(name, mid)) || ""; } catch (e) { return ""; } }
+  function setReaction(name, mid, emoji){ if (!mid) return; try { if (emoji) localStorage.setItem(reactionKey(name, mid), emoji); else localStorage.removeItem(reactionKey(name, mid)); } catch (e) {} }
+  function ticksHtml(m){
+    if (!m || m.from !== "me") return "";
+    if (m.pending) return ' <span class="ticks pending" title="Sending">🕐</span>';
+    return ' <span class="ticks' + (m.read ? ' read' : '') + '" title="' + (m.read ? 'Read' : 'Sent') + '">✓✓</span>';
+  }
+  function closeReactPops(){ Array.prototype.forEach.call(document.querySelectorAll(".react-pop"), function(x){ x.remove(); }); }
+  function openReactPop(bubble, name, mid){
+    closeReactPops();
+    if (!mid || !bubble) return;
+    var cur = getReaction(name, mid);
+    var pop = document.createElement("div");
+    pop.className = "react-pop";
+    pop.innerHTML = REACT_EMOJIS.map(function(e){ return '<button type="button" class="react-opt' + (e === cur ? ' sel' : '') + '" data-emoji="' + e + '">' + e + '</button>'; }).join("");
+    bubble.appendChild(pop);
+    var _ep2 = $("emojiPopEl"); if (_ep2) { _ep2.hidden = true; _ep2.innerHTML = ""; }
+    var _box = $("chatMessagesEl");
+    if (_box) { var _cr = _box.getBoundingClientRect(), _pr = pop.getBoundingClientRect(); if (_pr.top < _cr.top + 8) pop.classList.add("below"); }
+    Array.prototype.forEach.call(pop.querySelectorAll(".react-opt"), function(btn){
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var em = btn.getAttribute("data-emoji");
+        setReaction(name, mid, em === cur ? "" : em);
+        closeReactPops();
+        renderChatMessages(name);
+      });
+    });
+  }
+  document.addEventListener("click", function(ev){
+    var tg = ev.target;
+    if (tg && tg.closest && !tg.closest(".bubble")) closeReactPops();
+  });
   function renderChatMessages(name){
     var p = findProfile(name); if (!p) return;
     var box = $("chatMessagesEl");
     box.innerHTML = (threads[name] || []).length ? "" : '<div class="msg-say-hi">👋 Say hi to ' + esc(p.name) + '</div>';
     (threads[name] || []).forEach(function(m){
       var isMe = m.from === "me";
-      var bubbleClass = isMe ? "bubble me" : "bubble them";
       var bubble = document.createElement("div");
-      bubble.className = bubbleClass;
-      // Add content with reply and react capabilities
-      var reactionButtons = '';
-      if (!isMe) {
-        reactionButtons = '<div class="bubble-actions">' +
-          '<span class="react-emoji" data-react="❤" title="Like">❤</span>' +
-          '<span class="react-emoji" data-react="👍" title="Thumbs up">👍</span>' +
-          '<span class="react-emoji" data-react="😂" title="Laugh">😂</span>' +
-          '</div>';
-      }
-      var replyBtn = (isMe || !m.id) ? '' : '<button class="reply-btn" data-react-to="' + m.id + '" title="Reply">↩</button>';
-      var bubbleInner = '<div class="bubble-content">' + esc(m.text) + '</div>' + replyBtn + reactionButtons + '<div class="bubble-time">' + esc(relTime(m.ts)) + '</div>';
-      bubble.innerHTML = bubbleInner;
+      bubble.className = isMe ? "bubble me" : "bubble them";
+      var replyBtn = (isMe || !m.id) ? '' : '<button type="button" class="bubble-tool reply-btn" title="Reply" aria-label="Reply">↩</button>';
+      var tools = '<div class="bubble-tools"><button type="button" class="bubble-tool react-btn" title="React" aria-label="React">😊</button>' + replyBtn + '</div>';
+      var rxn = m.id ? getReaction(name, m.id) : "";
+      var pill = rxn ? '<span class="react-pill" title="Reaction — tap to change">' + esc(rxn) + '</span>' : '';
+      bubble.innerHTML = '<div class="bubble-content">' + esc(m.text) + '</div>' + tools + pill + '<div class="bubble-time">' + esc(relTime(m.ts)) + ticksHtml(m) + '</div>';
       box.appendChild(bubble);
+      var rb = bubble.querySelector(".react-btn");
+      if (rb) rb.addEventListener("click", function(ev){ ev.stopPropagation(); openReactPop(bubble, name, m.id); });
+      var rp = bubble.querySelector(".react-pill");
+      if (rp) rp.addEventListener("click", function(ev){ ev.stopPropagation(); openReactPop(bubble, name, m.id); });
+      var rep = bubble.querySelector(".reply-btn");
+      if (rep) rep.addEventListener("click", function(ev){ ev.stopPropagation(); handleReply(m.id, m.text); });
+      if (m.id) {
+        var lp = null;
+        bubble.addEventListener("pointerdown", function(){ lp = setTimeout(function(){ openReactPop(bubble, name, m.id); }, 450); });
+        ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach(function(evName){
+          bubble.addEventListener(evName, function(){ if (lp) { clearTimeout(lp); lp = null; } });
+        });
+      }
     });
     box.scrollTop = box.scrollHeight;
     updateChatQuota();
   }
-  
+  function insertEmojiAtCursor(input, emoji){
+    if (!input) return;
+    input.focus();
+    try {
+      var s = (input.selectionStart != null ? input.selectionStart : input.value.length);
+      var e = (input.selectionEnd != null ? input.selectionEnd : s);
+      input.setRangeText(emoji, s, e, "end");
+    } catch (err) { input.value += emoji; }
+  }
+  function toggleEmojiPop(){
+    var pop = $("emojiPopEl"); if (!pop) return;
+    if (!pop.hidden) { pop.hidden = true; pop.innerHTML = ""; return; }
+    pop.innerHTML = '<div class="emoji-grid">' + COMPOSER_EMOJIS.map(function(e){ return '<button type="button" class="emoji-opt" data-emoji="' + e + '">' + e + '</button>'; }).join("") + '</div>';
+    pop.hidden = false;
+    Array.prototype.forEach.call(pop.querySelectorAll(".emoji-opt"), function(b){
+      b.addEventListener("click", function(){ insertEmojiAtCursor($("chatInput"), b.getAttribute("data-emoji")); });
+    });
+  }
+  (function bindEmojiBtn(){
+    var b = $("emojiBtn");
+    if (b) b.addEventListener("click", function(ev){ ev.stopPropagation(); toggleEmojiPop(); });
+  })();
   // Reply functionality
   function handleReply(toId, originalText){
     $("chatInput").value = 'Replying to ' + originalText + ': ';
     $("chatInput").focus();
   }
-  
-  // React functionality
-  document.addEventListener('click', function(e){
-    if (e.target && e.target.classList.contains('react-emoji')) {
-      var react = e.target.getAttribute('data-react');
-      // Send reaction
-      var prof = openChatName ? findProfile(openChatName) : null;
-      if (prof) {
-        rpc("sendMessage", { toId: prof.id, text: react }).then(function(r){
-          if (r && r.message) { threads[openChatName] = threads[openChatName] || []; threads[openChatName].push(r.message); }
-          renderChatMessages(openChatName);
-        }).catch(function(e){ toast(e.message || "Could not react."); });
-      }
-    }
-  });
   
   function updateChatQuota(){
     var el = $("chatQuotaEl");
@@ -4337,17 +4440,26 @@
     var text = input.value.trim();
     if (!text || !openChatName) return;
     var p = findProfile(openChatName); if (!p) return;
+    var chatName = openChatName;
     $("chatErrorEl").textContent = "";
+    var tmp = { from: "me", text: text, ts: Date.now(), pending: true, _tmp: "tmp" + Date.now() + Math.random() };
+    threads[chatName] = threads[chatName] || [];
+    threads[chatName].push(tmp);
+    input.value = "";
+    renderChatMessages(chatName);
     rpc("sendMessage", { toId: p.id, text: text }).then(function(r){
-      threads[openChatName] = threads[openChatName] || [];
-      threads[openChatName].push(r.message);
+      var th = threads[chatName] || [];
+      for (var i = 0; i < th.length; i++) { if (th[i]._tmp === tmp._tmp) { th[i] = r.message; break; } }
       if (r.messagesLeft != null) { messagesLeft = r.messagesLeft; if (SESS.me) SESS.me.messagesLeft = messagesLeft; }
       if (r.likesLeft != null) { likesLeft = r.likesLeft; if (SESS.me) SESS.me.likesLeft = likesLeft; }
-      input.value = "";
-      renderChatMessages(openChatName);
+      if (openChatName === chatName) renderChatMessages(chatName);
       loadMatches();
       renderNav();
-    }).catch(function(e){ $("chatErrorEl").textContent = e.message || "Could not send."; });
+    }).catch(function(e){
+      threads[chatName] = (threads[chatName] || []).filter(function(x){ return x._tmp !== tmp._tmp; });
+      if (openChatName === chatName) { renderChatMessages(chatName); $("chatInput").value = text; }
+      $("chatErrorEl").textContent = e.message || "Could not send.";
+    });
   }
   function barHtml(label, left, total, unlimited){
     if (unlimited) return "<div style='margin-top:10px;'><strong>" + label + ":</strong> unlimited ∞ <div class='bar-outer'><div class='bar-inner' style='width:100%;'></div></div></div>";
