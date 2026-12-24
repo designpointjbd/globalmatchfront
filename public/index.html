@@ -1777,26 +1777,23 @@
         <p id="noMatchesEl" class="muted" hidden>No matches yet.</p>
       </div>
       <div class="card">
-        <!-- Chat header (visible when a thread is open) -->
-        <div id="chatHeader" class="chat-header" hidden>
-          <div class="chat-header-avatar">
-            <span id="chatHeaderAvatar" class="avatar-mini"></span>
-          </div>
-          <div class="chat-header-info">
-            <strong id="chatHeaderName"></strong>
-            <small id="chatHeaderStatus"></small>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="chatCloseBtn" style="margin-left:auto; font-size:12px; padding:4px 8px;">Close</button>
-        </div>
-        
         <div id="chatPlaceholder" class="chat-placeholder">
-          <p class="muted" style="margin:20px 0;">Select a match to open your conversation.</p>
+          <p class="muted" style="margin:20px 0;">Select a conversation to start messaging.</p>
         </div>
         
         <!-- Chat main area (visible when thread is open) -->
         <div id="chatMain" class="chat-main" hidden>
           <!-- Chat header -->
-          <div id="chatHeaderVisible" class="chat-header"></div>
+          <div id="chatHeaderVisible" class="chat-header">
+            <div class="chat-header-avatar">
+              <span id="chatHeaderAvatar" class="avatar-mini"></span>
+            </div>
+            <div class="chat-header-info">
+              <strong id="chatHeaderName"></strong>
+              <small id="chatHeaderStatus"></small>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="chatCloseBtn" style="margin-left:auto; font-size:12px; padding:4px 8px;">Close</button>
+          </div>
           
           <!-- Messages container -->
           <div class="chat-messages" id="chatMessagesEl" style="margin-top:10px; max-height:400px; overflow-y:auto; padding-bottom:10px;"></div>
@@ -2791,7 +2788,7 @@
       (SESS.me.likedIds || []).forEach(function(id){ var p = findProfileById(id); if (p) likedNames[p.name] = true; });
       (SESS.me.passedIds || []).forEach(function(id){ var p = findProfileById(id); if (p) passedNames[p.name] = true; });
     }
-    matchNames = S.matches.map(function(m){ return m.profile.name; });
+    matchNames = S.matches.filter(function(m){ return m.isMatch !== false; }).map(function(m){ return m.profile.name; });
   }
   function rebuildCachesAll(){ rebuildNameCache(); rebuildSocialCaches(); }
     var GM_API_BASE = (window.GM_API_BASE || "http://127.0.0.1:8000").replace(/\/+$/, "");
@@ -2950,8 +2947,8 @@
     S.discover = []; S.likers = []; S.matches = []; S.notifs = []; S.byName = {};
     if (me.gender === "female") { likesLeft = 9999; messagesLeft = 9999; }
     else { likesLeft = me.likesLeft || 0; messagesLeft = me.messagesLeft || 0; }
-    var cm = $("chatMainEl"); if (cm) cm.hidden = true;
-    var cp = $("chatPlaceholderEl"); if (cp) cp.hidden = false;
+    var cm = $("chatMain"); if (cm) cm.hidden = true;
+    var cp = $("chatPlaceholder"); if (cp) cp.hidden = false;
     fillProfileForm();
     // Paint the logged-in shell immediately; protected data can load afterwards.
     renderNav();
@@ -2981,8 +2978,8 @@
     likedNames = {}; passedNames = {}; threads = {}; openChatName = null; matchNames = [];
     S.discover = []; S.likers = []; S.matches = []; S.notifs = []; S.byName = {};
     likesLeft = 0; messagesLeft = 0;
-    var cm = $("chatMainEl"); if (cm) cm.hidden = true;
-    var cp = $("chatPlaceholderEl"); if (cp) cp.hidden = false;
+    var cm = $("chatMain"); if (cm) cm.hidden = true;
+    var cp = $("chatPlaceholder"); if (cp) cp.hidden = false;
     fillProfileForm();
     showPage(restoring ? roleHome(role) : "landing");
     renderNav();
@@ -3132,7 +3129,12 @@
     var isMatch = matchNames.indexOf(p.name) >= 0;
     var liked = !!likedNames[p.name];
     var btn = "";
-    if (isMatch) btn = '<button type="button" class="btn btn-primary like-btn" data-act="message" data-name="' + esc(p.name) + '">💬 Message your match</button>';
+    if (mode === "liker") {
+      // Someone already liked this profile — allow starting a chat right away.
+      btn = '<button type="button" class="btn btn-primary like-btn" data-act="message" data-name="' + esc(p.name) + '">💬 Message</button>';
+      if (!isMatch && !liked) btn += '<button type="button" class="btn btn-ghost like-btn" data-act="like" data-name="' + esc(p.name) + '" title="Like back" style="flex:0 0 auto;padding:8px 10px;">❤</button>';
+    }
+    else if (isMatch) btn = '<button type="button" class="btn btn-primary like-btn" data-act="message" data-name="' + esc(p.name) + '">💬 Message your match</button>';
     else if (liked) btn = '<button type="button" class="btn like-btn liked" disabled>✓ Liked</button>';
     else if (ROLES[role].isMale && likesLeft <= 0) btn = '<button type="button" class="btn btn-primary like-btn" disabled>No likes left</button>';
     else btn = '<button type="button" class="btn btn-primary like-btn" data-act="like" data-name="' + esc(p.name) + '">❤ Like</button>';
@@ -3694,15 +3696,15 @@
     var list = $("matchesListEl");
     var count = (S.matches || []).length;
     $("noMatchesEl").hidden = count > 0;
-    $("noMatchesEl").textContent = count ? "" : "No matches yet. Like people in Discover - when they like you back, you can message here.";
+    $("noMatchesEl").textContent = count ? "" : "No conversations yet. Message someone who liked you, or like people in Discover to match and chat.";
     var sub = document.querySelector("#page-matches p.muted");
-    if (sub) sub.textContent = count ? ("You have " + count + (count === 1 ? " match" : " matches") + ". Messaging opens after a mutual like.") : "Messaging opens after a mutual like.";
+    if (sub) sub.textContent = count ? ("You can message your matches and everyone who liked you (" + count + (count === 1 ? " conversation" : " conversations") + ").") : "Message your matches and everyone who liked your profile.";
     list.innerHTML = (S.matches || []).map(function(m){
       var p = m.profile;
       var photo = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : esc(initials(p.name));
       return '<button type="button" class="match-item' + (openChatName===p.name ? " open" : "") + '" data-chat="' + esc(p.name) + '">' +
         '<span class="avatar-mini" style="background:hsl(' + nameHue(p.name) + ',65%,48%);">' + photo + "</span>" +
-        "<span style='min-width:0;flex:1;'><strong>" + esc(p.name) + ", " + esc(p.age) + "</strong>" + (m.unread ? ' <span class="badge badge-free">' + m.unread + " new</span>" : "") + "<br>" +
+        "<span style='min-width:0;flex:1;'><strong>" + esc(p.name) + ", " + esc(p.age) + "</strong>" + (m.unread ? ' <span class="badge badge-free">' + m.unread + " new</span>" : (m.isMatch === false ? ' <span class="badge">Liked you</span>' : "")) + "<br>" +
         "<span class='muted' style='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;'>" + esc(m.lastText || "Say hello") + "</span>" +
         "<span class='muted'>" + esc(flagEmoji(p.country) + " " + countryName(p.country)) + "</span></span></button>";
     }).join("");
@@ -3724,20 +3726,17 @@
     $("chatMain").hidden = false;
     // Set header info
     var avatar = p.photos && p.photos[0] ? '<img src="' + p.photos[0] + '" class="chat-avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover;" alt="' + p.name + '">' : '<span class="chat-avatar" style="width:40px; height:40px; background:' + (p.gender === "female" ? '#14632e' : '#7c5cff') + '; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">' + p.name.substring(0,1).toUpperCase() + '</span>';
-    $("#chatHeaderAvatar").html(avatar);
-    $("#chatHeaderName").text(p.name);
+    var ha = $("chatHeaderAvatar"), hn = $("chatHeaderName"), hs = $("chatHeaderStatus");
+    if (ha) ha.innerHTML = avatar;
+    if (hn) hn.textContent = p.name;
     // Set status based on online/last seen
     var lastSeen = p.last_active_at;
-    var now = new Date();
-    var diffMinutes = Math.floor((now - new Date(lastSeen)) / 60000);
-    if (diffMinutes < 1) {
-      $("#chatHeaderStatus").text("Online");
-    } else if (diffMinutes < 1440) {
-      $("#chatHeaderStatus").text("Last seen " + Math.floor(diffMinutes/60) + "h " + diffMinutes%60 + "m ago");
-    } else {
-      var diffDays = Math.floor(diffMinutes/1440);
-      $("#chatHeaderStatus").text("Last seen " + diffDays + "d ago");
-    }
+    var diffMinutes = lastSeen ? Math.floor((Date.now() - new Date(lastSeen).getTime()) / 60000) : NaN;
+    var status = "Member";
+    if (p.online || (lastSeen && isFinite(diffMinutes) && diffMinutes < 1)) status = "Online";
+    else if (lastSeen && isFinite(diffMinutes) && diffMinutes < 1440) status = "Last seen " + Math.floor(diffMinutes/60) + "h " + diffMinutes%60 + "m ago";
+    else if (lastSeen && isFinite(diffMinutes)) status = "Last seen " + Math.floor(diffMinutes/1440) + "d ago";
+    if (hs) hs.textContent = status;
     // Render message threads
     var box = $("chatMessagesEl");
     box.innerHTML = "";
@@ -3749,7 +3748,7 @@
       // Add timestamp
       var date = new Date(m.ts);
       var time = date.getHours() + ":" + (date.getMinutes() < 10 ? "0" : "") + date.getMinutes();
-      bubble.innerHTML = '<div class="bubble-content">' + m.text + '</div><div class="bubble-time">' + time + '</div>';
+      bubble.innerHTML = '<div class="bubble-content">' + esc(m.text) + '</div><div class="bubble-time">' + time + '</div>';
       box.appendChild(bubble);
     });
     box.scrollTop = box.scrollHeight;
@@ -4204,6 +4203,13 @@
     var chatInput = $("chatInput");
     if (chatSendBtn) chatSendBtn.addEventListener("click", sendChat);
     if (chatInput) chatInput.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); sendChat(); } });
+    var chatCloseBtn = $("chatCloseBtn");
+    if (chatCloseBtn) chatCloseBtn.addEventListener("click", function(){
+      openChatName = null;
+      var cm = $("chatMain"); if (cm) cm.hidden = true;
+      var cp = $("chatPlaceholder"); if (cp) cp.hidden = false;
+      renderMatches();
+    });
     var blockBtn = $("blockBtn");
     if (blockBtn) blockBtn.addEventListener("click", function(){
       if (!openChatName) return;
@@ -4214,7 +4220,7 @@
         openChatName = null;
         var cm = $("chatMain"); if (cm) cm.hidden = true;
         var cp = $("chatPlaceholder"); if (cp) cp.hidden = false;
-        var ch = $("chatHeader"); if (ch) ch.hidden = true;
+
         return rpc("me", {});
       }).then(function(r){
         if (r && r.me) SESS.me = r.me;
