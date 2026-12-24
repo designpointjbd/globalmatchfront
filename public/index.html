@@ -210,6 +210,26 @@
   }
   .like-btn { background:var(--primary); color:#fff; flex:1; }
   .like-btn.liked { background:var(--free-bg); color:var(--free-ink); border:1.5px solid #69db7c; }
+  /* Dashboard profile cards: spacing + polish */
+  #page-dashboard .section-head { margin:28px 0 12px; }
+  #page-dashboard .profile-grid { gap:18px; padding:4px 2px 10px; }
+  #page-dashboard .profile-card { border-radius:18px; }
+  #page-dashboard .profile-card:hover { box-shadow:0 10px 26px rgba(20,10,30,.16); }
+  #page-dashboard .profile-body { padding:14px 16px 16px; gap:2px; }
+  #page-dashboard .profile-body h3 { font-size:16.5px; margin:6px 0 3px !important; }
+  #page-dashboard .profile-body > .muted { font-size:12.5px; }
+  #page-dashboard .profile-body > p { margin:9px 0 10px !important; }
+  #page-dashboard .card-actions { gap:9px !important; padding-top:10px; }
+  #page-dashboard .card-actions .btn { padding:9px 12px; border-radius:12px; }
+  .avatar-band { position:relative; }
+  .avatar-band[data-act="view"], .profile-card h3[data-act="view"] { cursor:pointer; }
+  .profile-card h3[data-act="view"]:hover { color:var(--primary); }
+  .restrict-btn { position:absolute; top:8px; right:8px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.65); background:rgba(20,10,25,.45); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; z-index:4; line-height:1; }
+  .restrict-btn:hover { background:#c81e1e; }
+  @media (max-width:639px) {
+    #page-dashboard .profile-grid { gap:12px; padding:2px 0 8px; }
+    #page-dashboard .profile-body { padding:10px 11px 12px; }
+  }
   .like-btn:disabled { opacity:.55; cursor:not-allowed; }
   .pass-btn { background:transparent; border:1.5px solid var(--line); color:var(--ink); }
   .pkg-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:12px; }
@@ -1981,7 +2001,13 @@
     </div>
 
     <div class="section-head"><h3><span class="sec-ico ico-violet" data-ico="users"></span>Newly Registered</h3></div>
-    <div id="dashNewEl" class="profile-grid"></div>
+    <div id="dashNewEl" class="featured-carousel">
+      <div class="fc-viewport" id="ncViewportEl">
+        <div class="fc-track" id="ncTrackEl"></div>
+      </div>
+      <button type="button" class="fc-btn fc-prev" id="ncPrevBtn" aria-label="Previous new profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button>
+      <button type="button" class="fc-btn fc-next" id="ncNextBtn" aria-label="Next new profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button>
+    </div>
 
     <div class="section-head"><h3><span class="sec-ico ico-pink" data-ico="star"></span>Random Profiles</h3></div>
     <div id="dashRandomEl" class="profile-grid"></div>
@@ -2235,7 +2261,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "featured-carousel-1";
+  window.__gmBuild = "dashboard-cards-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -3251,9 +3277,9 @@
     var hue = (p.hue != null ? p.hue : nameHue(p.name));
     var avatarInner = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' : esc(initials(p.name));
     return '<div class="profile-card' + (p.featured ? ' featured' : '') + '">' +
-      '<div class="avatar-band" style="background:linear-gradient(135deg,hsl(' + hue + ',65%,52%),hsl(' + ((hue+60)%360) + ',70%,38%));">' + avatarInner + "</div>" +
+      '<div class="avatar-band" data-act="view" data-name="' + esc(p.name) + '" title="View profile" style="background:linear-gradient(135deg,hsl(' + hue + ',65%,52%),hsl(' + ((hue+60)%360) + ',70%,38%));">' + avatarInner + '<button type="button" class="restrict-btn" data-act="block" data-name="' + esc(p.name) + '" title="Block ' + esc(p.name) + '" aria-label="Block profile">🚫</button></div>' +
       "<div class='profile-body'><div class='card-badges'>" + badge + "</div>" +
-      "<h3 style='margin:4px 0 2px;'>" + (p.online ? '<span style="color:#2f9e44;" title="Online now">●</span> ' : "") + esc(p.name) + ", " + esc(p.age) + "</h3>" +
+      "<h3 data-act=\"view\" data-name=\"" + esc(p.name) + "\" title=\"View profile\" style='margin:4px 0 2px;'>" + (p.online ? '<span style="color:#2f9e44;" title="Online now">●</span> ' : "") + esc(p.name) + ", " + esc(p.age) + "</h3>" +
       "<div class='muted'>" + esc(flagEmoji(p.country) + " " + p.city + ", " + countryName(p.country) + " · " + p.job) + "</div>" +
       "<p style='margin:8px 0;line-height:1.45;'>" + esc(p.bio) + "</p>" + (p.hashtags && p.hashtags.length ? "<div class='muted' style='margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + p.hashtags.slice(0, 4).map(function(t){ return "#" + esc(t); }).join(" ") + "</div>" : "") +
       "<div class='card-actions' style='display:flex;gap:8px;'>" + btn +
@@ -3261,12 +3287,27 @@
       "</div>" + quotaNote + "</div></div>";
   }
   function bindCardButtons(scope){
+    if (!scope || !scope.querySelectorAll) return;
     Array.prototype.forEach.call(scope.querySelectorAll("[data-act]"), function(b){
-      b.addEventListener("click", function(){
+      b.addEventListener("click", function(ev){
         var name = b.getAttribute("data-name"), act = b.getAttribute("data-act");
         if (act === "like") doLike(name);
         else if (act === "pass") { var pp = findProfile(name); passedNames[name] = true; if (pp) rpc("pass", { toId: pp.id }).catch(function(){}); renderDiscover(); }
         else if (act === "message") { showPage("matches"); openChat(name); }
+        else if (act === "view") { if (name) openProfileModal(name); }
+        else if (act === "block") {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          var bp = findProfile(name); if (!bp || !name) return;
+          if (window.confirm("Block " + name + "? You will no longer see each other and any match will end.")) {
+            rpc("blockUser", { toId: bp.id }).then(function(){
+              toast(name + " blocked.");
+              var holder = b.closest ? (b.closest(".carousel-slide") || b.closest(".profile-card")) : null;
+              if (holder && holder.parentNode) holder.parentNode.removeChild(holder);
+              loadMatches();
+              loadDiscover().then(function(){ if (currentPage === "dashboard" || currentPage === "discover") { renderDashboard(); renderDiscover(); } });
+            }).catch(function(e){ toast(e.message || "Could not block."); });
+          }
+        }
       });
     });
   }
@@ -3565,87 +3606,98 @@
     }
   }
 
-  // --- Featured profiles: continuous seamless carousel ---
-  var FC = { raf: null, track: null, vp: null, wrap: null, setW: 0, step: 294, speed: 0.7, pausedUntil: 0, hovering: false, dragging: false, tween: null, perSet: 0, winBound: false, reduced: false };
-  try { FC.reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e) {}
-  function fcNormalize(){
-    if (!FC.vp || !FC.setW) return;
-    var x = FC.vp.scrollLeft;
-    while (x >= FC.setW) x -= FC.setW;
-    while (x < 0) x += FC.setW;
-    if (x !== FC.vp.scrollLeft) FC.vp.scrollLeft = x;
-  }
-  function fcTick(){
-    FC.raf = requestAnimationFrame(fcTick);
-    if (currentPage !== "dashboard" || !FC.track || !FC.vp || !FC.setW) { cancelAnimationFrame(FC.raf); FC.raf = null; return; }
-    var now = Date.now();
-    if (FC.tween) {
-      var t = FC.tween, k = Math.min(1, (now - t.t0) / t.dur);
-      var eased = 1 - Math.pow(1 - k, 3);
-      FC.vp.scrollLeft = t.from + (t.to - t.from) * eased;
-      if (k >= 1) { FC.tween = null; fcNormalize(); }
-      return;
+  // --- Dashboard carousels: continuous seamless loops (factory: featured + newly) ---
+  var FC_REDUCED = false;
+  try { FC_REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e) {}
+  function makeLoopCarousel(opts){
+    var C = { raf: null, track: null, vp: null, wrap: null, setW: 0, step: 294, speed: opts.speed || 0.7, dir: opts.dir || 1, pausedUntil: 0, hovering: false, dragging: false, tween: null, perSet: 0, winBound: false };
+    function normalize(){
+      if (!C.vp || !C.setW) return;
+      var x = C.vp.scrollLeft;
+      while (x >= C.setW) x -= C.setW;
+      while (x < 0) x += C.setW;
+      if (x !== C.vp.scrollLeft) C.vp.scrollLeft = x;
     }
-    if (FC.hovering || FC.dragging || now < FC.pausedUntil || FC.reduced) return;
-    FC.vp.scrollLeft += FC.speed;
-    fcNormalize();
-  }
-  function fcEnsureLoop(){ if (!FC.raf && FC.track) FC.raf = requestAnimationFrame(fcTick); }
-  function fcStopLoop(){ if (FC.raf) { cancelAnimationFrame(FC.raf); FC.raf = null; } FC.tween = null; }
-  function fcNudge(dir){
-    if (!FC.vp || !FC.setW) return;
-    fcNormalize();
-    var from = FC.vp.scrollLeft, to = from + dir * FC.step;
-    if (to < 0) { FC.vp.scrollLeft += FC.setW; from += FC.setW; to += FC.setW; }
-    FC.tween = { from: from, to: to, t0: Date.now(), dur: 350 };
-    FC.pausedUntil = Date.now() + 3000;
-    fcEnsureLoop();
-  }
-  function fcBindChrome(){
-    var vp = $("fcViewportEl"), prev = $("fcPrevBtn"), next = $("fcNextBtn");
-    if (!FC.winBound) {
-      FC.winBound = true;
-      window.addEventListener("pointerup", function(){ if (FC.dragging) { FC.dragging = false; fcNormalize(); FC.pausedUntil = Date.now() + 2500; } });
+    function tick(){
+      C.raf = requestAnimationFrame(tick);
+      if (currentPage !== "dashboard" || !C.track || !C.vp || !C.setW) { cancelAnimationFrame(C.raf); C.raf = null; return; }
+      var now = Date.now();
+      if (C.tween) {
+        var t = C.tween, k = Math.min(1, (now - t.t0) / t.dur);
+        var eased = 1 - Math.pow(1 - k, 3);
+        C.vp.scrollLeft = t.from + (t.to - t.from) * eased;
+        if (k >= 1) { C.tween = null; normalize(); }
+        return;
+      }
+      if (C.hovering || C.dragging || now < C.pausedUntil || FC_REDUCED) return;
+      var nx = C.vp.scrollLeft + C.speed * C.dir;
+      if (nx < 0) nx += C.setW;
+      if (nx >= C.setW) nx -= C.setW;
+      C.vp.scrollLeft = nx;
     }
-    if (vp && !vp.dataset.fcBound) {
-      vp.dataset.fcBound = "1";
-      vp.addEventListener("mouseenter", function(){ FC.hovering = true; });
-      vp.addEventListener("mouseleave", function(){ FC.hovering = false; FC.pausedUntil = Date.now() + 1200; });
-      vp.addEventListener("pointerdown", function(){ FC.dragging = true; FC.tween = null; });
-      vp.addEventListener("touchstart", function(){ FC.dragging = true; }, {passive:true});
-      vp.addEventListener("touchend", function(){ FC.dragging = false; fcNormalize(); FC.pausedUntil = Date.now() + 2500; }, {passive:true});
-      vp.addEventListener("focusin", function(){ FC.hovering = true; });
-      vp.addEventListener("focusout", function(){ FC.hovering = false; FC.pausedUntil = Date.now() + 2000; });
+    function ensureLoop(){ if (!C.raf && C.track) C.raf = requestAnimationFrame(tick); }
+    function stopLoop(){ if (C.raf) { cancelAnimationFrame(C.raf); C.raf = null; } C.tween = null; }
+    function nudge(dir){
+      if (!C.vp || !C.setW) return;
+      normalize();
+      var from = C.vp.scrollLeft, to = from + dir * C.step;
+      if (to < 0) { C.vp.scrollLeft += C.setW; from += C.setW; to += C.setW; }
+      C.tween = { from: from, to: to, t0: Date.now(), dur: 350 };
+      C.pausedUntil = Date.now() + 3000;
+      ensureLoop();
     }
-    if (prev && !prev.dataset.fcBound) { prev.dataset.fcBound = "1"; prev.addEventListener("click", function(){ fcNudge(-1); }); }
-    if (next && !next.dataset.fcBound) { next.dataset.fcBound = "1"; next.addEventListener("click", function(){ fcNudge(1); }); }
+    function skeleton(){
+      return '<div class="fc-viewport" id="' + opts.vpId + '"><div class="fc-track" id="' + opts.trackId + '"></div></div>' +
+        '<button type="button" class="fc-btn fc-prev" id="' + opts.prevId + '" aria-label="Previous profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button>' +
+        '<button type="button" class="fc-btn fc-next" id="' + opts.nextId + '" aria-label="Next profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button>';
+    }
+    function bindChrome(){
+      var vp = $(opts.vpId), prev = $(opts.prevId), next = $(opts.nextId);
+      if (!C.winBound) {
+        C.winBound = true;
+        window.addEventListener("pointerup", function(){ if (C.dragging) { C.dragging = false; normalize(); C.pausedUntil = Date.now() + 2500; } });
+      }
+      if (vp && !vp.dataset.fcBound) {
+        vp.dataset.fcBound = "1";
+        vp.addEventListener("mouseenter", function(){ C.hovering = true; });
+        vp.addEventListener("mouseleave", function(){ C.hovering = false; C.pausedUntil = Date.now() + 1200; });
+        vp.addEventListener("pointerdown", function(){ C.dragging = true; C.tween = null; });
+        vp.addEventListener("touchstart", function(){ C.dragging = true; }, {passive:true});
+        vp.addEventListener("touchend", function(){ C.dragging = false; normalize(); C.pausedUntil = Date.now() + 2500; }, {passive:true});
+        vp.addEventListener("focusin", function(){ C.hovering = true; });
+        vp.addEventListener("focusout", function(){ C.hovering = false; C.pausedUntil = Date.now() + 2000; });
+      }
+      if (prev && !prev.dataset.fcBound) { prev.dataset.fcBound = "1"; prev.addEventListener("click", function(){ nudge(-1); }); }
+      if (next && !next.dataset.fcBound) { next.dataset.fcBound = "1"; next.addEventListener("click", function(){ nudge(1); }); }
+    }
+    function render(list){
+      var wrap = $(opts.wrapId); if (!wrap) return;
+      stopLoop();
+      if (!list || !list.length) { wrap.innerHTML = "<p class='muted'>" + esc(opts.emptyText) + "</p>"; C.track = null; C.vp = null; return; }
+      var track = $(opts.trackId), vp = $(opts.vpId);
+      if (!track || !vp) { wrap.innerHTML = skeleton(); track = $(opts.trackId); vp = $(opts.vpId); }
+      var setHtml = "";
+      list.forEach(function(p){ setHtml += '<div class="carousel-slide">' + profileCardHtml(p, "dash") + '</div>'; });
+      var copies = 3, guard = 0;
+      track.innerHTML = setHtml + setHtml + setHtml;
+      var setW = track.scrollWidth / copies;
+      while (setW > 0 && setW * copies < vp.clientWidth + setW && guard < 8) {
+        copies++; track.innerHTML += setHtml; setW = track.scrollWidth / copies; guard++;
+      }
+      bindCardButtons(track);
+      C.track = track; C.vp = vp; C.wrap = wrap; C.setW = setW; C.perSet = list.length;
+      if (track.children.length > 1) C.step = Math.max(120, track.children[1].offsetLeft - track.children[0].offsetLeft);
+      vp.scrollLeft = (C.dir < 0 && setW > 0) ? setW : 0;
+      C.tween = null; C.hovering = false; C.dragging = false; C.pausedUntil = 0;
+      bindChrome();
+      ensureLoop();
+    }
+    return { render: render, stop: stopLoop, tick: tick, state: C };
   }
-  function renderFeaturedCarousel(feat){
-    var wrap = $("dashFeaturedEl"); if (!wrap) return;
-    fcStopLoop();
-    if (!feat || !feat.length) { wrap.innerHTML = "<p class='muted'>No featured profiles yet.</p>"; return; }
-    var track = $("fcTrackEl"), vp = $("fcViewportEl");
-    if (!track || !vp) {
-      wrap.innerHTML = '<div class="fc-viewport" id="fcViewportEl"><div class="fc-track" id="fcTrackEl"></div></div>' +
-        '<button type="button" class="fc-btn fc-prev" id="fcPrevBtn" aria-label="Previous featured profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"></polyline></svg></button>' +
-        '<button type="button" class="fc-btn fc-next" id="fcNextBtn" aria-label="Next featured profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5 16 12 9 19"></polyline></svg></button>';
-      track = $("fcTrackEl"); vp = $("fcViewportEl");
-    }
-    var setHtml = "";
-    feat.forEach(function(p){ setHtml += '<div class="carousel-slide">' + profileCardHtml(p, "dash") + '</div>'; });
-    var copies = 3, guard = 0;
-    track.innerHTML = setHtml + setHtml + setHtml;
-    var setW = track.scrollWidth / copies;
-    while (setW > 0 && setW * copies < vp.clientWidth + setW && guard < 8) {
-      copies++; track.innerHTML += setHtml; setW = track.scrollWidth / copies; guard++;
-    }
-    bindCardButtons(track);
-    FC.track = track; FC.vp = vp; FC.wrap = wrap; FC.setW = setW; FC.perSet = feat.length;
-    if (track.children.length > 1) FC.step = Math.max(120, track.children[1].offsetLeft - track.children[0].offsetLeft);
-    vp.scrollLeft = 0; FC.tween = null; FC.hovering = false; FC.dragging = false; FC.pausedUntil = 0;
-    fcBindChrome();
-    fcEnsureLoop();
-  }
+  var featuredCarousel = makeLoopCarousel({ wrapId: "dashFeaturedEl", vpId: "fcViewportEl", trackId: "fcTrackEl", prevId: "fcPrevBtn", nextId: "fcNextBtn", speed: 0.7, dir: 1, emptyText: "No featured profiles yet." });
+  var newlyCarousel = makeLoopCarousel({ wrapId: "dashNewEl", vpId: "ncViewportEl", trackId: "ncTrackEl", prevId: "ncPrevBtn", nextId: "ncNextBtn", speed: 0.55, dir: -1, emptyText: "No new profiles yet." });
+  function renderFeaturedCarousel(feat){ featuredCarousel.render(feat); }
+  function renderNewCarousel(list){ newlyCarousel.render(list); }
   function renderDashboard(){
     var r = ROLES[role];
     if (!r.isMale && !r.isFemale) return;
@@ -3720,9 +3772,8 @@
     var feat = featuredProfilesFor(12, []);
     renderFeaturedCarousel(feat);
 
-    var newly = newest.slice(0, 12);
-    $("dashNewEl").innerHTML = newly.length ? newly.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>No new profiles yet.</p>";
-    bindCardButtons($("dashNewEl"));
+    var newly = newest.slice(0, 10);
+    renderNewCarousel(newly);
 
     var rand = random.slice(0, 12);
     $("dashRandomEl").innerHTML = rand.length ? rand.map(function(p){ return profileCardHtml(p, "dash"); }).join("") : "<p class='muted'>No profiles to show yet.</p>";
