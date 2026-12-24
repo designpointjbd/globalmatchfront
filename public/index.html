@@ -2707,7 +2707,7 @@
     renderNav();
     syncFindPeopleTab();
     requestAnimationFrame(fitChrome);
-    window.scrollTo({top:0, behavior:"smooth"});
+    // window.scrollTo({top:0, behavior:"smooth"});  // removed to prevent page jump on chat open
     if (page === "forgot") { var fw = $("forgotWrapEl"), fs = $("forgotSentEl"), fe = $("forgotErrorEl"); if (fw) fw.hidden = false; if (fs) fs.hidden = true; if (fe) fe.textContent = ""; }
     if (page === "reset") { var rw = $("resetWrapEl"), rd = $("resetDoneEl"), re = $("resetErrorEl"), rem = $("resetEmailInput"); if (rw) rw.hidden = false; if (rd) rd.hidden = true; if (re) re.textContent = ""; if (rem && demoResetEmail) rem.value = demoResetEmail; }
     if (SESSION_RESTORING) return; // cached role is only for hiding guest UI; wait for token verification before loading data
@@ -3173,6 +3173,11 @@
       if (r.likesLeft != null) { likesLeft = r.likesLeft; if (SESS.me) SESS.me.likesLeft = likesLeft; }
       if (r.messagesLeft != null) { messagesLeft = r.messagesLeft; if (SESS.me) SESS.me.messagesLeft = messagesLeft; }
       likedNames[name] = true;
+      // Also update session likedIds so rebuildSocialCaches picks it up
+      if (SESS.me && p.id && !SESS.me.likedIds.includes(p.id)) {
+        SESS.me.likedIds = SESS.me.likedIds || [];
+        SESS.me.likedIds.push(p.id);
+      }
       if (r.matched) {
         if (matchNames.indexOf(name) < 0) matchNames.push(name);
         toast("🎉 It’s a match with " + name + "! Messaging is now open.", true);
