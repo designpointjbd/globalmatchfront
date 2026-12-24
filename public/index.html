@@ -326,6 +326,14 @@
   .pm-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
   .pm-tag{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;}
   .pm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+/* Matches cards page: tab bar */
+.mc-bar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px;}
+.mc-tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;font-family:inherit;}
+.mc-tab:hover{border-color:var(--primary);color:var(--primary);}
+.mc-tab.sel{background:var(--primary);border-color:var(--primary);color:#fff;}
+.mc-tab .mc-count{background:var(--bg);color:var(--primary);border-radius:999px;font-size:11.5px;font-weight:800;padding:1px 8px;line-height:1.4;}
+.mc-tab.sel .mc-count{background:rgba(255,255,255,.25);color:#fff;}
+.mc-tab:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 /* Messaging v2: ticks, reactions, emoji palette, sent-likes link */
 .chat-messages{gap:10px;padding-bottom:22px;}
 .ticks{font-size:11px;font-weight:800;letter-spacing:-2px;margin-left:5px;color:#8696a0;vertical-align:middle;}
@@ -1977,7 +1985,13 @@
     <div id="likedContentEl" class="profile-grid" style="margin-top:12px;"></div>
   </section>
 
-  <!-- MATCHES & CHAT -->
+  <!-- MATCHES (profile cards) -->
+  <section id="page-matchcards" hidden>
+    <div class="mc-bar" id="matchCardBarEl" role="tablist" aria-label="Matches categories"></div>
+    <div id="matchCardsGridEl" class="profile-grid" style="margin-top:14px;"></div>
+    <p id="matchCardsEmptyEl" class="muted" hidden style="padding:18px 4px;"></p>
+  </section>
+  <!-- MESSAGES (messenger) -->
   <section id="page-matches" hidden>
     <div class="msg-shell" id="msgShellEl">
       <div class="matches-layout msg-layout">
@@ -2360,7 +2374,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "messaging-v2-2";
+  window.__gmBuild = "messaging-v3-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -2485,7 +2499,7 @@
     male_premium:{label:"Male · Premium", home:"dashboard", isMale:true, isFemale:false, canSeeLikers:true, packageCode:"gold"},
     admin:{label:"Admin", home:"admin", isMale:false, isFemale:false, canSeeLikers:false, packageCode:null, isAdmin:true}
   };
-  var PAGE_LABELS = {landing:"Home",pricing:"Pricing",login:"Log in",register:"Register",forgot:"Forgot password",reset:"Reset password",dashboard:"Dashboard",notifications:"Notifications",settings:"Settings",discover:"Discover",liked:"Liked You",matches:"Matches & Messages",package:"My Package",profile:"My Profile",admin:"Admin",admin_payments:"Payments",admin_users:"User Accounts",admin_disputes:"Disputes & Feedback",admin_pricing:"Packages & Pricing"};
+  var PAGE_LABELS = {landing:"Home",pricing:"Pricing",login:"Log in",register:"Register",forgot:"Forgot password",reset:"Reset password",dashboard:"Dashboard",notifications:"Notifications",settings:"Settings",discover:"Discover",liked:"Liked You",matches:"Messages",matchcards:"Matches",package:"My Package",profile:"My Profile",admin:"Admin",admin_payments:"Payments",admin_users:"User Accounts",admin_disputes:"Disputes & Feedback",admin_pricing:"Packages & Pricing"};
   var HOME_PAGES = ["landing","dashboard","admin","package"];
   function renderCrumbs(page){
     var cur = $("crumbsCurEl"), homeSep = $("crumbsHomeSep"), home = $("crumbsHomeLink");
@@ -2509,10 +2523,10 @@
   }
   function navPagesFor(role){
     if (role === "anonymous") return ["landing","pricing","login","register"];
-    if (role === "female") return ["dashboard","discover","liked","matches","notifications","profile","settings"];  // dashboard, discover (search results), liked, matches & messages, notifications, profile, settings (nav menu)
-    if (role === "male_pending") return ["package","matches","notifications","profile","settings"];
-    if (role === "male_starter") return ["dashboard","discover","matches","notifications","package","profile","settings"];  // dashboard, discover (search results), matches & messages, notifications, package, profile, settings (nav menu)
-    if (role === "male_premium") return ["dashboard","discover","liked","matches","notifications","package","profile","settings"];  // dashboard, discover (search results), liked, matches & messages, notifications, package, profile, settings (nav menu)
+    if (role === "female") return ["dashboard","discover","matchcards","notifications","profile","settings"];  // dashboard, discover (search results), liked, matches & messages, notifications, profile, settings (nav menu)
+    if (role === "male_pending") return ["package","matchcards","notifications","profile","settings"];
+    if (role === "male_starter") return ["dashboard","discover","matchcards","notifications","package","profile","settings"];  // dashboard, discover (search results), matches & messages, notifications, package, profile, settings (nav menu)
+    if (role === "male_premium") return ["dashboard","discover","matchcards","notifications","package","profile","settings"];  // dashboard, discover (search results), liked, matches & messages, notifications, package, profile, settings (nav menu)
     if (role === "admin") return ["admin","admin_payments","admin_users","admin_disputes","admin_pricing"];
     return [];
   }
@@ -2845,7 +2859,7 @@
     if (top) top.innerHTML = "";
     var panel = $("menuPanelEl");
     if (panel) {
-      var MENU_ICONS = {landing:"home",dashboard:"grid",admin:"shield",discover:"compass",liked:"heart",matches:"chat",notifications:"bell",package:"pack",profile:"usercheck",settings:"settings",admin_payments:"card",admin_users:"users",admin_disputes:"flag",admin_pricing:"tag"};
+      var MENU_ICONS = {landing:"home",dashboard:"grid",admin:"shield",discover:"compass",liked:"heart",matchcards:"users",matches:"chat",notifications:"bell",package:"pack",profile:"usercheck",settings:"settings",admin_payments:"card",admin_users:"users",admin_disputes:"flag",admin_pricing:"tag"};
       panel.innerHTML = pages.map(function(p){
         var label = PAGE_LABELS[p];
         if (p === "notifications") { var un = unreadNotifCount(); if (un > 0) label += " (" + un + ")"; }
@@ -2922,7 +2936,7 @@
         if (role !== "anonymous") page = roleHome(role);
       } else {
         var allowed = navPagesFor(role);
-        if ((page === "matches" || page === "notifications") && role !== "anonymous") { /* Matches tray + notifications are reachable for every signed-in role */ }
+        if ((page === "matches" || page === "matchcards" || page === "notifications") && role !== "anonymous") { /* Matches tray + notifications are reachable for every signed-in role */ }
         else if (allowed.indexOf(page) < 0) page = roleHome(role);
       }
     }
@@ -2930,7 +2944,7 @@
     currentPage = page;
     renderCrumbs(page);
     updateDashBar();
-    ["landing","pricing","register","login","forgot","reset","dashboard","discover","liked","matches","notifications","package","profile","settings","admin","admin_payments","admin_users","admin_disputes","admin_pricing","about","contact","privacy","terms","refund","safety","faq"].forEach(function(p){
+    ["landing","pricing","register","login","forgot","reset","dashboard","discover","liked","matchcards","matches","notifications","package","profile","settings","admin","admin_payments","admin_users","admin_disputes","admin_pricing","about","contact","privacy","terms","refund","safety","faq"].forEach(function(p){
       var el = $("page-" + p); if (el) el.hidden = (p !== page);
     });
     renderNav();
@@ -2952,7 +2966,8 @@
     if (page === "settings") renderSettings();
     if (page === "discover") { renderDiscover(); loadDiscover().then(function(){ if (currentPage === "discover") renderDiscover(); }); }
     if (page === "liked") { renderLiked(); if (ROLES[role] && ROLES[role].canSeeLikers) loadLikers().then(function(){ if (currentPage === "liked") renderLiked(); }); else { S.likers = []; renderLiked(); } }
-    if (page === "matches") { if (!openChatName) { var _ph = $("chatPlaceholder"), _cm = $("chatMain"); if (_ph) _ph.hidden = false; if (_cm) _cm.hidden = true; } renderMatches(); if (openChatName) { if (threads[openChatName]) renderChatMessages(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
+    if (page === "matches") { if (!openChatName) { var _ph = $("chatPlaceholder"), _cm = $("chatMain"); if (_ph) _ph.hidden = false; if (_cm) _cm.hidden = true; } try { renderMatches(); } catch (e) { console.error(e); } if (openChatName) { if (threads[openChatName]) renderChatMessages(openChatName); loadThread(openChatName); } loadMatches().then(function(){ if (currentPage === "matches") renderMatches(); }); }
+    if (page === "matchcards") { try { renderMatchCards(); } catch (e) { console.error(e); } loadMatches().then(function(){ if (currentPage === "matchcards") renderMatchCards(); }); }
     if (page === "package") renderPackagePage();
     if (page.indexOf("admin") === 0) { renderAdmin(); loadAdminData(); }
   }
@@ -3358,7 +3373,8 @@
     var isMatch = matchNames.indexOf(p.name) >= 0;
     var liked = !!likedNames[p.name];
     var btn = "";
-    if (mode === "liker") {
+    if (mode === "blocked") btn = '<button type="button" class="btn" disabled>🚫 Blocked</button>';
+    else if (mode === "liker") {
       // Someone already liked this profile — allow starting a chat right away.
       btn = '<button type="button" class="btn btn-primary like-btn" data-act="message" data-name="' + esc(p.name) + '">💬 Message</button>';
       if (!isMatch && !liked) btn += '<button type="button" class="btn btn-ghost like-btn" data-act="like" data-name="' + esc(p.name) + '" title="Like back" style="flex:0 0 auto;padding:8px 10px;">❤</button>';
@@ -3373,6 +3389,7 @@
     if (p.featured) badge += '<span class="badge badge-gold">★ Featured</span> ';
     if (score) badge += '<span class="badge">♥ ' + score + '% match</span> ';
     if (mode === "liker") badge += '<span class="badge badge-free">They like you</span> ';
+    if (mode === "blocked") badge = "";
     var hue = (p.hue != null ? p.hue : nameHue(p.name));
     var avatarInner = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' : esc(initials(p.name));
     return '<div class="profile-card' + (p.featured ? ' featured' : '') + '">' +
@@ -3382,7 +3399,7 @@
       "<div class='muted'>" + esc(flagEmoji(p.country) + " " + p.city + ", " + countryName(p.country) + " · " + p.job) + "</div>" +
       "<p style='margin:8px 0;line-height:1.45;'>" + esc(p.bio) + "</p>" + (p.hashtags && p.hashtags.length ? "<div class='muted card-tags' style='margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + p.hashtags.slice(0, 4).map(function(t){ return "#" + esc(t); }).join(" ") + "</div>" : "") +
       "<div class='card-actions' style='display:flex;gap:8px;'>" + btn +
-      (mode === "liker" ? "" : '<button type="button" class="btn pass-btn" data-act="pass" data-name="' + esc(p.name) + '">Pass</button>') +
+      (mode === "liker" || mode === "blocked" ? "" : '<button type="button" class="btn pass-btn" data-act="pass" data-name="' + esc(p.name) + '">Pass</button>') +
       "</div>" + quotaNote + "</div></div>";
   }
   function bindCardButtons(scope){
@@ -3683,14 +3700,23 @@
             + item("usercheck", "ico-green", "My profile", "Edit", "profile", false)
             + item("settings", "ico-violet", "Settings", "Open", "settings", false);
     } else {
-      html += item("users", "ico-orange", "Matches", String(matchNames.length), "matches", false)
-            + item("heart", "ico-gold", "Likes", String(likersCount()), "liked", false)
-            + '<div class="qb-item" style="cursor:default;"><span class="qb-ico ico-violet">' + icoSvg("send") + '</span><span class="qb-text"><span class="qb-label">Sent Likes</span><span class="qb-value">' + esc(String(sentLikesCount())) + '</span></span></div>';
+      html += item("users", "ico-orange", "Matches", String(matchNames.length), "matchcards", false)
+            + item("heart", "ico-gold", "Likes", String(likersCount()), "matchcards", false)
+            + item("send", "ico-violet", "Sent Likes", String(matchCardLists().sent.length), "matchcards", false);
     }
     bar.innerHTML = html;
     hydrateInlineIcons(bar);
     Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage]"), function(b){
       b.addEventListener("click", function(){ showPage(b.getAttribute("data-barpage")); });
+    });
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-barpage='matchcards']"), function(b){
+      b.addEventListener("click", function(){
+        var lb = b.textContent || "";
+        if (lb.indexOf("Sent") >= 0) matchCardTab = "sent";
+        else if (lb.indexOf("Likes") >= 0) matchCardTab = "liked";
+        else matchCardTab = "match";
+        renderMatchCards();
+      });
     });
     if (!updateDashBar._docBound) {
       document.addEventListener("click", function(e){
@@ -4011,6 +4037,34 @@
     return names;
   }
   function isBlockedProfile(p){ return !!(p && (blockedProfileIds()[String(p.id || "")] || blockedProfileNames()[p.name])); }
+  var matchCardTab = "match";
+  function matchCardLists(){
+    var all = S.matches || [];
+    var bIds = blockedProfileIds(), bNames = blockedProfileNames();
+    function isB(m){ return !!(m.profile && (bIds[String(m.profile.id || "")] || bNames[m.profile.name])); }
+    function isP(m){ return !!(m.profile && (((SESS.me && SESS.me.passedIds) || []).indexOf(String(m.profile.id || "")) >= 0 || passedNames[m.profile.name])); }
+    return {
+      match: all.filter(function(m){ return m.type === 'match' && !isB(m); }),
+      liked: all.filter(function(m){ return m.type === 'like_received' && !isB(m); }),
+      sent: all.filter(function(m){ return m.type === 'like_sent' && !isB(m); }),
+      blocked: all.filter(function(m){ return m.type === 'ignored' && !isP(m); })
+    };
+  }
+  function renderMatchCards(){
+    var bar = $("matchCardBarEl"), grid = $("matchCardsGridEl"), emptyEl = $("matchCardsEmptyEl");
+    if (!bar || !grid) return;
+    var lists = matchCardLists();
+    var tabs = [["match", "Matches", lists.match.length], ["liked", "Likes", lists.liked.length], ["sent", "Sent likes", lists.sent.length], ["blocked", "Blocked", lists.blocked.length]];
+    if (!tabs.some(function(t){ return t[0] === matchCardTab; })) matchCardTab = "match";
+    bar.innerHTML = tabs.map(function(t){ return '<button type="button" role="tab" aria-selected="' + (t[0] === matchCardTab) + '" class="mc-tab' + (t[0] === matchCardTab ? ' sel' : '') + '" data-mctab="' + t[0] + '">' + t[1] + '<span class="mc-count">' + t[2] + '</span></button>'; }).join("");
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-mctab]"), function(b){ b.addEventListener("click", function(){ matchCardTab = b.getAttribute("data-mctab"); renderMatchCards(); }); });
+    var list = lists[matchCardTab] || [];
+    var mode = matchCardTab === "liked" ? "liker" : (matchCardTab === "blocked" ? "blocked" : "dash");
+    grid.innerHTML = list.map(function(m){ return profileCardHtml(m.profile, mode); }).join("");
+    bindCardButtons(grid);
+    var msgs = { match: "No matches yet. When someone likes you back, they will appear here.", liked: "Nobody new has liked you yet.", sent: "No sent likes yet. Like people in Discover and they will be listed here.", blocked: "No blocked profiles." };
+    if (emptyEl) { emptyEl.hidden = list.length > 0; emptyEl.textContent = msgs[matchCardTab] || ""; }
+  }
   function renderMatches(){
     var matches = S.matches || [];
     function convAvatar(m){
@@ -4035,6 +4089,16 @@
       var loc = [p.city, countryName(p.country)].filter(Boolean).join(", ");
       return '<div class="sent-mini" data-sent-profile="' + esc(p.name) + '" title="View profile"><div class="conv-ava">' + inner + '</div><div style="min-width:0;"><div class="sent-mini-name">' + esc(p.name) + ', ' + esc(p.age) + '</div><div class="sent-mini-sub">' + esc(loc) + ' · Waiting for them to like you back</div></div></div>';
     }
+    function convTime(ts){
+      if (!ts) return "";
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      var now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diff = d - start;
+      if (diff >= 0) return d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+      if (diff >= -86400000) return "Yesterday";
+      return d.toLocaleDateString([], {month:'short', day:'numeric'});
+    }
     function convRow(m){
       var p = m.profile;
       var unread = Number(m.unread) || 0;
@@ -4048,7 +4112,6 @@
         '</div>' +
         '<div class="conv-meta"><span class="conv-time">' + esc(convTime(m.lastAt)) + '</span>' +
         (unread > 0 ? '<span class="conv-unread">' + (unread > 99 ? "99+" : unread) + '</span>' : '') +
-        ((m.type === 'match' || m.type === 'like_received') ? '<button type="button" class="conv-chat-btn" data-chat="' + esc(p.name) + '" title="Message ' + esc(p.name) + '">💬</button>' : '') +
         '</div></div>';
     }
     function byType(t){ return matches.filter(function(m){ return m.type === t; }); }
@@ -4093,7 +4156,15 @@
     Array.prototype.forEach.call(list.querySelectorAll('.conv-row'), function(row){
       row.addEventListener('click', function(){
         var name = row.getAttribute('data-name'); if (!name) return;
-        openProfileModal(name);
+        var rtype = row.getAttribute('data-type');
+        if (rtype === 'match' || rtype === 'like_received') {
+          matches.forEach(function(mm){ if (mm.profile && mm.profile.name === name) mm.unread = 0; });
+          Array.prototype.forEach.call(list.querySelectorAll('.conv-row.active'), function(r){ r.classList.remove('active'); });
+          row.classList.add('active');
+          openChat(name);
+        } else {
+          openProfileModal(name);
+        }
       });
     });
     Array.prototype.forEach.call(list.querySelectorAll('[data-chat]'), function(btn){
