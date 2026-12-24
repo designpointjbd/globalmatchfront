@@ -3698,36 +3698,167 @@
     bindCardButtons(wrap);
   }
   function renderMatches(){
+    var matches = S.matches || [];
+    // Data is now categorized: {matches, likes, sent_likes, ignored}
+    // Build each section
+    function renderSectionTitle(title, id) {
+      return '<div class="section-header"><strong>' + title + '</strong><span class="section-count" id="' + id + '">0</span></div>';
+    }
+    
+    function renderProfileCard(m, sectionType) {
+      var p = m.profile;
+      var isMatch = m.isMatch === true;
+      var likedYou = m.likedYou === true;
+      var photo = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:80px; height:80px; border-radius:8px; object-fit:cover; border:2px solid var(--line);">' : '<div style="width:80px; height:80px; background:#eee; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#666; font-size:24px;">' + esc(initials(p.name)) + '</div>';
+      var nameBadge = '';
+      if (m.unread) nameBadge = '<span class="badge badge-free">' + m.unread + ' new</span>';
+      var likeStatus = '';
+      if (sectionType === 'match') {
+        likeStatus = likedYou ? '<span class="badge badge-gold">★ Match</span>' : '';
+      } else if (sectionType === 'like_received') {
+        likeStatus = '<span class="badge">Liked you</span>';
+      } else if (sectionType === 'like_sent') {
+        likeStatus = '<span class="badge">Sent like</span>';
+      } else if (sectionType === 'ignored') {
+        likeStatus = '<span class="badge badge-danger">Ignored</span>';
+      }
+      var actions = '';
+      if (m.type !== 'ignored') {
+        actions = '<div class="profile-actions">' +
+          '<button type="button" class="btn btn-primary btn-small like-btn" data-act="like" data-name="' + esc(p.name) + (likedYou ? '' : '">❤ Like</button>' : '">✓ Liked</button>') +
+          '<button type="button" class="btn btn-ghost btn-small pass-btn" data-act="pass" data-name="' + esc(p.name) + '">Pass</button>' +
+          '<button type="button" class="btn btn-danger btn-small block-btn" data-act="block" data-name="' + esc(p.name) + '">Block</button>' +
+          '</div>';
+      } else {
+        actions = '<span class="ignored-status">Blocked/Ignored</span>';
+      }
+      return '<div class="profile-card">' +
+        '<div class="profile-avatar">' + photo + '</div>' +
+        '<div class="profile-body">' +
+        '<h3 style="margin:4px 0 2px;">' + esc(p.name) + ', ' + esc(p.age) + '</h3>' +
+        '<div class="profile-meta">' + esc(flagEmoji(p.country) + " " + (p.city || '') + ", " + (p.job || '')) + '</div>' +
+        '<p style="margin:8px 0; line-height:1.45;">' + esc(p.bio || '') + '</p>' +
+        nameBadge + likeStatus +
+        '</div>' +
+        actions +
+        '</div>';
+    }
+    
+    // Build matches section (mutual likes)
+    var matchesHtml = '';
+    if (matches.length > 0) {
+      matchesHtml += renderSectionTitle('Matches', 'matchesCount');
+      matchesHtml += matches.filter(function(m){ return m.type === 'match'; }).map(function(m){
+        return renderProfileCard(m, 'match');
+      }).join('');
+    } else {
+      matchesHtml += '<p class="muted">No matches yet. Like people in Discover to find mutual likes.</p>';
+    }
+    
+    // Build likes received section
+    var likesReceived = matches.filter(function(m){ return m.type === 'like_received'; });
+    var likesHtml = '';
+    if (likesReceived.length > 0) {
+      likesHtml += renderSectionTitle('Likes', 'likesCount');
+      likesHtml += likesReceived.map(function(m){ return renderProfileCard(m, 'like_received'); }).join('');
+    } else {
+      likesHtml += '<p class="muted">No new likes.</p>';
+    }
+    
+    // Build sent likes section
+    var sentLikes = matches.filter(function(m){ return m.type === 'like_sent'; });
+    var sentLikesHtml = '';
+    if (sentLikes.length > 0) {
+      sentLikesHtml += renderSectionTitle('Sent Likes', 'sentLikesCount');
+      sentLikesHtml += sentLikes.map(function(m){ return renderProfileCard(m, 'like_sent'); }).join('');
+    } else {
+      sentLikesHtml += '<p class="muted">No pending likes.</p>';
+    }
+    
+    // Build ignored section
+    var ignored = matches.filter(function(m){ return m.type === 'ignored'; });
+    var ignoredHtml = '';
+    if (ignored.length > 0) {
+      ignoredHtml += renderSectionTitle('Ignored', 'ignoredCount');
+      ignoredHtml += ignored.map(function(m){ return renderProfileCard(m, 'ignored'); }).join('');
+    } else {
+      ignoredHtml += '<p class="muted">No blocked/ignored profiles.</p>';
+    }
+    
     var list = $("matchesListEl");
-    var count = (S.matches || []).length;
-    $("noMatchesEl").hidden = count > 0;
-    $("noMatchesEl").textContent = count ? "" : "No conversations yet. Message someone who liked you, or like people in Discover to match and chat.";
-    var sub = document.querySelector("#page-matches p.muted");
-    if (sub) sub.textContent = count ? ("You can message your matches and everyone who liked you (" + count + (count === 1 ? " conversation" : " conversations") + ").") : "Message your matches and everyone who liked your profile.";
-    // Sort matches: online first, then by last activity
-    var sortedMatches = (S.matches || []).sort(function(a, b){
-      var aOnline = a.profile.online;
-      var bOnline = b.profile.online;
-      if (aOnline && !bOnline) return -1;
-      if (!aOnline && bOnline) return 1;
-      // Both online or both offline: sort by lastText recency (newest first)
-      var aLast = a.lastText ? new Date().getTime() - new Date(a.lastAt || 0).getTime() : 999999;
-      var bLast = b.lastText ? new Date().getTime() - new Date(b.lastAt || 0).getTime() : 999999;
-      return aLast - bLast;
+    list.innerHTML = matchesHtml + likesHtml + sentLikesHtml + ignoredHtml;
+    
+    // Add event listeners for action buttons
+    // Like buttons
+    Array.prototype.forEach.call(list.querySelectorAll('.like-btn:not(.liked)'), function(b){
+      b.addEventListener('click', function(){
+        var name = b.getAttribute('data-name');
+        if (!name) return;
+        // Trigger like
+        var likeBtns = document.querySelectorAll('#likedContentEl [data-act="like"]');
+        // Find and click the like button
+        var likeCard = document.querySelector('.profile-card h3:contains("' + name + '")');
+        if (likeCard) {
+          var card = likeCard.closest('.profile-card');
+          var likeBtn = card.querySelector('.like-btn:not(.liked)');
+          if (likeBtn) likeBtn.click();
+        }
+      });
+    });
+    // Pass buttons
+    Array.prototype.forEach.call(list.querySelectorAll('.pass-btn'), function(b){
+      b.addEventListener('click', function(){
+        var name = b.getAttribute('data-name');
+        if (!name) return;
+        rpc("pass", { toId: null }).catch(function(){});
+        toast('Passed ' + name + '.');
+      });
+    });
+    // Block buttons
+    Array.prototype.forEach.call(list.querySelectorAll('.block-btn'), function(b){
+      b.addEventListener('click', function(){
+        var name = b.getAttribute('data-name');
+        if (!name) return;
+        if (window.confirm('Block ' + name + '? You will no longer see each other and any match will end.')) {
+          rpc("blockUser", { toId: null }).then(function(){
+            toast(name + ' blocked.');
+            // Refresh the page to update blocks
+            setTimeout(function(){ window.location.reload(); }, 500);
+          });
+        }
+      });
     });
     
-    list.innerHTML = sortedMatches.map(function(m){
-      var p = m.profile;
-      var photo = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : esc(initials(p.name));
-      return '<button type="button" class="match-item' + (openChatName===p.name ? " open" : "") + '" data-chat="' + esc(p.name) + '">' +
-        '<span class="avatar-mini" style="background:hsl(' + nameHue(p.name) + ',65%,48%);">' + photo + "</span>" +
-        "<span style='min-width:0;flex:1;'><strong>" + esc(p.name) + ", " + esc(p.age) + "</strong>" + (m.unread ? ' <span class="badge badge-free">' + m.unread + " new</span>" : (m.isMatch === false ? ' <span class="badge">Liked you</span>' : "")) + "<br>" +
-        "<span class='muted' style='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;'>" + esc(m.lastText || "Say hello") + "</span>" +
-        "<span class='muted'>" + esc(flagEmoji(p.country) + " " + countryName(p.country)) + "</span></span></button>";
-    }).join("");
-    Array.prototype.forEach.call(list.querySelectorAll("[data-chat]"), function(b){
-      b.addEventListener("click", function(){ openChat(b.getAttribute("data-chat")); });
+    // Update counters
+    function updateCounters() {
+      document.getElementById('matchesCount') && (document.getElementById('matchesCount').textContent = matches.filter(m=>m.type===='match').length);
+      document.getElementById('likesCount') && (document.getElementById('likesCount').textContent = matches.filter(m=>m.type==='like_received').length);
+      document.getElementById('sentLikesCount') && (document.getElementById('sentLikesCount').textContent = matches.filter(m=>m.type==='like_sent').length);
+      document.getElementById('ignoredCount') && (document.getElementById('ignoredCount').textContent = matches.filter(m=>m.type==='ignored').length);
+    }
+    updateCounters();
+    
+    // Click handlers for profile cards
+    Array.prototype.forEach.call(list.querySelectorAll('.profile-card'), function(card){
+      card.querySelector('.profile-avatar, .profile-body h3').addEventListener('click', function(){
+        var name = card.querySelector('h3').textContent.trim();
+        openChat(name);
+      });
     });
+    
+    // Add "Liked you" badges for like_received items
+    Array.prototype.forEach.call(list.querySelectorAll('.like_received .badge') || [], function(b){
+      // Already rendered above
+    });
+    
+    // Add no matches state
+    var total = matches.filter(m=>m.type===='match').length + matches.filter(m=>m.type==='like_received').length + matches.filter(m=>m.type==='like_sent').length + matches.filter(m=>m.type==='ignored').length;
+    if (total === 0) {
+      list.innerHTML = '<p class="muted">No profiles yet. Like people in Discover to get started.</p>';
+    }
+    
+    // Add click handlers for data-chat on profile cards
+    // (handled by openChat below)
   }
   // Chat state
   var chatState = "minimized"; // "minimized", "expanded"
@@ -3750,9 +3881,12 @@
     openChatName = name;
     // Show chat tray (expanded)
     chatState = "expanded";
-    $("chatPlaceholder").hidden = true;
-    $("chatMain").hidden = false;
-    $("chatHeader").hidden = false;
+    var ph = $("chatPlaceholder");
+    var cm = $("chatMain");
+    var ch = $("chatHeader");
+    if (ph) ph.hidden = true;
+    if (cm) cm.hidden = false;
+    if (ch) ch.hidden = false;
     // Set header info
     var avatar = p.photos && p.photos[0] ? '<img src="' + p.photos[0] + '" class="chat-avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover;" alt="' + p.name + '">' : '<span class="chat-avatar" style="width:40px; height:40px; background:' + (p.gender === "female" ? '#14632e' : '#7c5cff') + '; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">' + p.name.substring(0,1).toUpperCase() + '</span>';
     $("chatHeaderAvatar").innerHTML = avatar;
@@ -3773,17 +3907,22 @@
   
   function closeChat(){
     chatState = "minimized";
-    $("chatMain").hidden = true;
-    $("chatPlaceholder").hidden = false;
-    $("chatHeader").hidden = true;
+    var cm = $("chatMain");
+    var ph = $("chatPlaceholder");
+    var ch = $("chatHeader");
+    if (cm) cm.hidden = true;
+    if (ph) ph.hidden = false;
+    if (ch) ch.hidden = true;
     openChatName = null;
     renderMatches();
   }
   
   function minimizeChat(){
     chatState = "minimized";
-    $("chatMain").hidden = true;
-    $("chatPlaceholder").hidden = false;
+    var cm = $("chatMain");
+    var ph = $("chatPlaceholder");
+    if (cm) cm.hidden = true;
+    if (ph) ph.hidden = false;
   }
   
   function renderChatMessages(name){
