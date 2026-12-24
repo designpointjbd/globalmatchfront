@@ -3704,7 +3704,19 @@
     $("noMatchesEl").textContent = count ? "" : "No conversations yet. Message someone who liked you, or like people in Discover to match and chat.";
     var sub = document.querySelector("#page-matches p.muted");
     if (sub) sub.textContent = count ? ("You can message your matches and everyone who liked you (" + count + (count === 1 ? " conversation" : " conversations") + ").") : "Message your matches and everyone who liked your profile.";
-    list.innerHTML = (S.matches || []).map(function(m){
+    // Sort matches: online first, then by last activity
+    var sortedMatches = (S.matches || []).sort(function(a, b){
+      var aOnline = a.profile.online;
+      var bOnline = b.profile.online;
+      if (aOnline && !bOnline) return -1;
+      if (!aOnline && bOnline) return 1;
+      // Both online or both offline: sort by lastText recency (newest first)
+      var aLast = a.lastText ? new Date().getTime() - new Date(a.lastAt || 0).getTime() : 999999;
+      var bLast = b.lastText ? new Date().getTime() - new Date(b.lastAt || 0).getTime() : 999999;
+      return aLast - bLast;
+    });
+    
+    list.innerHTML = sortedMatches.map(function(m){
       var p = m.profile;
       var photo = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : esc(initials(p.name));
       return '<button type="button" class="match-item' + (openChatName===p.name ? " open" : "") + '" data-chat="' + esc(p.name) + '">' +
@@ -3717,23 +3729,34 @@
       b.addEventListener("click", function(){ openChat(b.getAttribute("data-chat")); });
     });
   }
+  // Chat state
+  var chatState = "minimized"; // "minimized", "expanded"
+  var openChatName = null;
+  
+  // Header message button - shows counter, chat tray is initially closed
+  var headerHtml = '<div id="chatHeader" class="chat-header" hidden>' +
+    '<div class="chat-header-avatar">' +
+    '<span id="chatHeaderAvatar" class="avatar-mini"></span>' +
+    '</div>' +
+    '<div class="chat-header-info">' +
+    '<strong id="chatHeaderName"></strong>' +
+    '<small id="chatHeaderStatus"></small>' +
+    '</div>' +
+    '<button type="button" class="btn btn-ghost btn-sm" id="chatMinimizeBtn" style="margin-left:auto; font-size:12px; padding:4px 8px;"> minimize </button>' +
+    '</div>';
+  
   function openChat(name){
     var p = findProfile(name); if (!p) return;
     openChatName = name;
-    if (!threads[name]) threads[name] = [];
-    renderMatches();
-    renderChat(name);
-    loadThread(name);
-  }
-  function renderChat(name){
-    var p = findProfile(name); if (!p) return;
+    // Show chat tray (expanded)
+    chatState = "expanded";
     $("chatPlaceholder").hidden = true;
     $("chatMain").hidden = false;
+    $("chatHeader").hidden = false;
     // Set header info
     var avatar = p.photos && p.photos[0] ? '<img src="' + p.photos[0] + '" class="chat-avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover;" alt="' + p.name + '">' : '<span class="chat-avatar" style="width:40px; height:40px; background:' + (p.gender === "female" ? '#14632e' : '#7c5cff') + '; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">' + p.name.substring(0,1).toUpperCase() + '</span>';
-    var ha = $("chatHeaderAvatar"), hn = $("chatHeaderName"), hs = $("chatHeaderStatus");
-    if (ha) ha.innerHTML = avatar;
-    if (hn) hn.textContent = p.name;
+    $("chatHeaderAvatar").innerHTML = avatar;
+    $("chatHeaderName").textContent = p.name;
     // Set status based on online/last seen
     var lastSeen = p.last_active_at;
     var diffMinutes = lastSeen ? Math.floor((Date.now() - new Date(lastSeen).getTime()) / 60000) : NaN;
@@ -3741,8 +3764,30 @@
     if (p.online || (lastSeen && isFinite(diffMinutes) && diffMinutes < 1)) status = "Online";
     else if (lastSeen && isFinite(diffMinutes) && diffMinutes < 1440) status = "Last seen " + Math.floor(diffMinutes/60) + "h " + diffMinutes%60 + "m ago";
     else if (lastSeen && isFinite(diffMinutes)) status = "Last seen " + Math.floor(diffMinutes/1440) + "d ago";
-    if (hs) hs.textContent = status;
+    $("chatHeaderStatus").textContent = status;
     // Render message threads
+    renderChatMessages(name);
+    // Focus input
+    $("chatInput").focus();
+  }
+  
+  function closeChat(){
+    chatState = "minimized";
+    $("chatMain").hidden = true;
+    $("chatPlaceholder").hidden = false;
+    $("chatHeader").hidden = true;
+    openChatName = null;
+    renderMatches();
+  }
+  
+  function minimizeChat(){
+    chatState = "minimized";
+    $("chatMain").hidden = true;
+    $("chatPlaceholder").hidden = false;
+  }
+  
+  function renderChatMessages(name){
+    var p = findProfile(name); if (!p) return;
     var box = $("chatMessagesEl");
     box.innerHTML = "";
     (threads[name] || []).forEach(function(m){
@@ -3750,14 +3795,62 @@
       var bubbleClass = isMe ? "bubble me" : "bubble them";
       var bubble = document.createElement("div");
       bubble.className = bubbleClass;
-      // Add timestamp
-      var date = new Date(m.ts);
-      var time = date.getHours() + ":" + (date.getMinutes() < 10 ? "0" : "") + date.getMinutes();
-      bubble.innerHTML = '<div class="bubble-content">' + esc(m.text) + '</div><div class="bubble-time">' + time + '</div>';
+      // Add content with reply and react capabilities
+      var reactionButtons = '';
+      if (!isMe) {
+        reactionButtons = '<div class="bubble-actions">' +
+          '<span class="react-emoji" data-react="❤" title="Like"></span>' +
+          '<span class="react-emoji" data-react="👍" title="Thumbs up"></span>' +
+          '<span class="react-emoji" data-react="😂" title="Laugh"></span>' +
+          '</div>';
+      }
+      var replyBtn = isMe ? '' : '<button class="reply-btn" data-react-to="' + m.id + '" title="Reply">↩</button>';
+      var bubbleInner = '<div class="bubble-content">' + esc(m.text) + '</div>' + replyBtn + reactionButtons + '<div class="bubble-time">' + (m.text.substring(0,20) + (m.text.length > 20 ? '...' : '')) + '</div>';
+      bubble.innerHTML = bubbleInner;
       box.appendChild(bubble);
     });
     box.scrollTop = box.scrollHeight;
     updateChatQuota();
+  }
+  
+  // Reply functionality
+  function handleReply(toId, originalText){
+    $("chatInput").value = 'Replying to ' + originalText + ': ';
+    $("chatInput").focus();
+  }
+  
+  // React functionality
+  document.addEventListener('click', function(e){
+    if (e.target && e.target.classList.contains('react-emoji')) {
+      var react = e.target.getAttribute('data-react');
+      // Send reaction
+      var currentChat = Object.keys(threads).find(k => !threads[k].length === false);
+      if (currentChat && openChatName) {
+        rpc("sendMessage", { toId: findProfile(openChatName).id, text: react }).then(function(){
+          // Update UI
+          renderChatMessages(openChatName);
+        });
+      }
+    }
+  });
+  
+  function updateChatQuota(){
+    var el = $("chatQuotaEl");
+    var input = $("chatInput"), send = $("chatSendBtn");
+    if (ROLES[role].isFemale) {
+      el.textContent = "Free plan: unlimited messages.";
+      input.disabled = false; send.disabled = false;
+    } else if (ROLES[role].isMale) {
+      if (messagesLeft > 0) {
+        el.textContent = "You have " + messagesLeft + " messages left. Each message uses 1.";
+        input.disabled = false; send.disabled = false;
+      } else {
+        el.innerHTML = "No messages left in your package. <button type='button' class='btn btn-primary btn-small' id='chatUpgradeBtn'>Upgrade</button>";
+        var b = $("chatUpgradeBtn");
+        if (b) b.addEventListener("click", function(){ showPage("package"); });
+        input.disabled = true; send.disabled = true;
+      }
+    }
   }
   function updateChatQuota(){
     var el = $("chatQuotaEl");
