@@ -179,16 +179,35 @@
   .hero p { margin:0; max-width:660px; line-height:1.55; }
   .grid2 { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; align-items:start; }
   @media (max-width:880px) { .grid2 { grid-template-columns:1fr; } }
-  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,250px)); gap:12px; align-items:center; justify-content:center; }
-  .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(200px,250px)); gap:12px; align-items:center; justify-content:center; }
-  .page-dashboard .profile-card { position: static !important; min-width: 0 !important; width:100%; max-width:320px; }
+  .profile-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,250px)); gap:12px; align-items:stretch; justify-content:center; }
+  .page-dashboard .profile-grid { grid-template-columns:repeat(auto-fill,minmax(200px,250px)); gap:12px; align-items:stretch; justify-content:center; }
   .profile-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:var(--shadow); min-width:0; width:100%; max-width:320px; }
-  #page-dashboard .profile-card, #page-discover .profile-card, #page-liked .profile-card { position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; opacity:1 !important; display:block !important; visibility:visible !important; }
+  .profile-grid > .profile-card { position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; opacity:1 !important; visibility:visible !important; display:flex !important; flex-direction:column; height:370px; min-width:0; width:100%; max-width:none; }
+  .page-dashboard .profile-card { position:static !important; min-width:0 !important; width:100%; max-width:none; }
+  #page-dashboard .profile-card, #page-discover .profile-card, #page-liked .profile-card { position:static !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important; transform:none !important; opacity:1 !important; visibility:visible !important; }
   .page-dashboard .section-head { align-items:center; }
   .page-dashboard .section-head h3 { margin:0; display:flex; align-items:center; gap:8px; }
-  .avatar-band { height:110px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; font-weight:600; }
+  .avatar-band { height:110px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; font-weight:600; flex:none; }
   .avatar-mini { width:32px; height:32px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:13px; flex:none; }
-  .profile-body { padding:12px 14px 14px; height: 100%; display: flex; flex-direction: column; }
+  .profile-body { padding:12px 14px 14px; display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; overflow:hidden; }
+  .profile-grid > .profile-card .profile-body { flex:1; min-height:0; }
+  .card-badges { min-height:22px; flex:none; display:flex; align-items:center; gap:4px; overflow:hidden; white-space:nowrap; }
+  .card-badges .badge { flex:none; }
+  .profile-grid > .profile-card .profile-body h3 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .profile-grid > .profile-card .profile-body > .muted { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .profile-grid > .profile-card .profile-body > p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:8px 0; line-height:1.45; }
+  .profile-grid > .profile-card .profile-body > .card-actions { margin-top:auto; flex:none; }
+  @media (max-width:639px) {
+    .profile-grid, .page-dashboard .profile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; justify-content:stretch; }
+    .profile-grid > .profile-card { width:100%; height:330px; max-width:none; min-width:0; }
+    .profile-grid .avatar-band { height:112px; font-size:30px; }
+    .profile-grid .profile-body { padding:9px 10px 10px; }
+    .profile-grid .profile-body h3 { font-size:14px; }
+    .profile-grid .profile-body > .muted { font-size:11px; }
+    .profile-grid .profile-body > p { font-size:12px; -webkit-line-clamp:3; }
+    .profile-grid .profile-body .btn { padding:8px 6px; font-size:12px; }
+    .profile-grid .profile-body .badge { font-size:10px; padding:3px 6px; }
+  }
   .like-btn { background:var(--primary); color:#fff; flex:1; }
   .like-btn.liked { background:var(--free-bg); color:var(--free-ink); border:1.5px solid #69db7c; }
   .like-btn:disabled { opacity:.55; cursor:not-allowed; }
@@ -717,7 +736,8 @@
   html.gm-has-session .menu-btn.hero-menu .menu-user-avatar { display:inline-flex; }
   html.gm-has-session .menu-btn.hero-menu.idle { opacity:1; }
   html:not(.gm-has-session) .menu-btn.hero-menu .menu-user-avatar { display:none; }
-  .profile-card.featured { border-color:#e11d63; background:#ffeeef; box-shadow:0 4px 12px rgba(225,29,99,.25); }
+  .profile-card.featured { border-color:#e11d63; box-shadow:0 4px 16px rgba(225,29,99,.22); }
+  .profile-card.featured .avatar-band { box-shadow:inset 0 0 0 2px rgba(255,215,0,.55); }
   /* Modern search form (dashboard quick-search + Discover filters) */
   .search-form{border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 5%,var(--surface)),var(--surface));border-radius:20px;padding:18px;}
   .search-form-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
@@ -1789,10 +1809,7 @@
 
     <div class="card search-form" style="margin:0 0 14px;">
       <div class="search-form-head">
-        <div>
-          <h3>Find people</h3>
-          <p class="muted" id="dashDiscoverSubEl" style="margin:4px 0 0;">Quick search — results open on the Discover page, where you can fine-tune filters.</p>
-        </div>
+        <h3>Find people</h3>
       </div>
       <div id="dashDiscoverBannerEl"></div>
       <div class="search-grid">
@@ -3057,13 +3074,13 @@
     if (mode === "liker") badge += '<span class="badge badge-free">They like you</span> ';
     var hue = (p.hue != null ? p.hue : nameHue(p.name));
     var avatarInner = (p.photos && p.photos[0]) ? '<img src="' + esc(p.photos[0]) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">' : esc(initials(p.name));
-    return '<div class="profile-card">' +
+    return '<div class="profile-card' + (p.featured ? ' featured' : '') + '">' +
       '<div class="avatar-band" style="background:linear-gradient(135deg,hsl(' + hue + ',65%,52%),hsl(' + ((hue+60)%360) + ',70%,38%));">' + avatarInner + "</div>" +
-      "<div class='profile-body'>" + badge +
+      "<div class='profile-body'><div class='card-badges'>" + badge + "</div>" +
       "<h3 style='margin:4px 0 2px;'>" + (p.online ? '<span style="color:#2f9e44;" title="Online now">●</span> ' : "") + esc(p.name) + ", " + esc(p.age) + "</h3>" +
       "<div class='muted'>" + esc(flagEmoji(p.country) + " " + p.city + ", " + countryName(p.country) + " · " + p.job) + "</div>" +
-      "<p style='margin:8px 0;line-height:1.45;'>" + esc(p.bio) + "</p>" + (p.hashtags && p.hashtags.length ? "<div class='muted' style='margin:0 0 8px;'>" + p.hashtags.slice(0, 4).map(function(t){ return "#" + esc(t); }).join(" ") + "</div>" : "") +
-      "<div style='display:flex;gap:8px;'>" + btn +
+      "<p style='margin:8px 0;line-height:1.45;'>" + esc(p.bio) + "</p>" + (p.hashtags && p.hashtags.length ? "<div class='muted' style='margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + p.hashtags.slice(0, 4).map(function(t){ return "#" + esc(t); }).join(" ") + "</div>" : "") +
+      "<div class='card-actions' style='display:flex;gap:8px;'>" + btn +
       (mode === "liker" ? "" : '<button type="button" class="btn pass-btn" data-act="pass" data-name="' + esc(p.name) + '">Pass</button>') +
       "</div>" + quotaNote + "</div></div>";
   }
@@ -4801,9 +4818,3 @@
 
 </body>
 </html>
-
-@media (max-width: 768px) {
-  .profile-grid .profile-card {
-    flex: 0 0 48%;
-  }
-}
