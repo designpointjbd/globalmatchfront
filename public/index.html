@@ -3725,7 +3725,11 @@
       var actions = '';
       if (m.type !== 'ignored') {
         actions = '<div class="profile-actions">' +
-          '<button type="button" class="btn btn-primary btn-small like-btn" data-act="like" data-name="' + esc(p.name) + (likedYou ? '' : '">❤ Like</button>' : '">✓ Liked</button>') +
+          
+          '<button type="button" class="btn btn-primary btn-small like-btn" data-act="like" data-name="' + esc(p.name) + '">' +
+    (likedYou ? '✓ Liked' : 'Like') +
+    '</button>' +
+
           '<button type="button" class="btn btn-ghost btn-small pass-btn" data-act="pass" data-name="' + esc(p.name) + '">Pass</button>' +
           '<button type="button" class="btn btn-danger btn-small block-btn" data-act="block" data-name="' + esc(p.name) + '">Block</button>' +
           '</div>';
@@ -3831,10 +3835,13 @@
     
     // Update counters
     function updateCounters() {
-      document.getElementById('matchesCount') && (document.getElementById('matchesCount').textContent = matches.filter(m=>m.type===='match').length);
-      document.getElementById('likesCount') && (document.getElementById('likesCount').textContent = matches.filter(m=>m.type==='like_received').length);
-      document.getElementById('sentLikesCount') && (document.getElementById('sentLikesCount').textContent = matches.filter(m=>m.type==='like_sent').length);
-      document.getElementById('ignoredCount') && (document.getElementById('ignoredCount').textContent = matches.filter(m=>m.type==='ignored').length);
+      document.getElementById('matchesCount') && (document.getElementById('matchesCount').textContent = matches.filter(m => m.type === 'match').length);
+
+      document.getElementById('likesCount') && (document.getElementById('likesCount').textContent = matches.filter(m => m.type === 'like_received').length);
+
+      document.getElementById('sentLikesCount') && (document.getElementById('sentLikesCount').textContent = matches.filter(m => m.type === 'like_sent').length);
+
+      document.getElementById('ignoredCount') && (document.getElementById('ignoredCount').textContent = matches.filter(m => m.type === 'ignored').length);
     }
     updateCounters();
     
@@ -3852,7 +3859,9 @@
     });
     
     // Add no matches state
-    var total = matches.filter(m=>m.type===='match').length + matches.filter(m=>m.type==='like_received').length + matches.filter(m=>m.type==='like_sent').length + matches.filter(m=>m.type==='ignored').length;
+    var total = matches.filter(m =>
+  ['match', 'like_received', 'like_sent', 'ignored'].includes(m.type)
+).length;
     if (total === 0) {
       list.innerHTML = '<p class="muted">No profiles yet. Like people in Discover to get started.</p>';
     }
