@@ -36,6 +36,10 @@ includes this frontend origin (`https://seekbride.com`).
     npm install
     npm run dev        (http://127.0.0.1:8787)
 
+Or with Python only: `cd public && python serve.py 5500`
+(http://127.0.0.1:5500). Clean URLs like `/about` work on direct load and
+refresh; `npx wrangler dev` serves them directly too.
+
 Run the backend locally too (python manage.py runserver on port 8000) —
 the default config.js already points at http://127.0.0.1:8000.
 

@@ -1354,9 +1354,9 @@
 </div>
 
 <nav class="breadcrumbs" id="crumbsEl" aria-label="Breadcrumb">
-  <a href="#home" id="crumbsHomeLink" data-goto="landing">Home</a>
+  <a href="/" id="crumbsHomeLink" data-goto="landing">Home</a>
   <span class="crumbs-sep" id="crumbsHomeSep" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
-  <a href="#admin" data-goto="admin" id="crumbsMidLink" hidden>Admin</a>
+  <a href="/admin" data-goto="admin" id="crumbsMidLink" hidden>Admin</a>
   <span class="crumbs-sep" id="crumbsMidSep" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
   <span class="crumbs-cur" id="crumbsCurEl" aria-current="page"></span>
 </nav>
@@ -1445,7 +1445,7 @@
         <h1 data-i18n="heroTitle">Meet your match, anywhere in the world.</h1>
         <div class="hero-btns">
           <button type="button" class="btn-hero-white" data-goto="register" data-i18n="btnCreateProfile">Create profile</button>
-          <a class="btn-hero-yellow hero-login-btn" href="#login" data-goto="login" data-i18n="btnLogin">Log in</a>
+          <a class="btn-hero-yellow hero-login-btn" href="/login" data-goto="login" data-i18n="btnLogin">Log in</a>
           <button type="button" class="btn-hero-yellow" id="heroDashboardBtn" data-goto="dashboard" hidden>View dashboard</button>
           <button type="button" class="btn-hero-yellow" id="heroLogoutBtn" hidden style="background:transparent;color:#fff;border:2px solid #fff;">Log out</button>
         </div>
@@ -1560,7 +1560,7 @@
 <div class="card">
         <h3 style="margin:0 0 10px;">Packages in <span id="heroCountryNameEl">your country</span></h3>
         <div id="heroPkgListEl" class="pkg-grid" style="grid-template-columns:1fr 1fr;"></div>
-        <p class="muted" style="margin-top:10px;">Prices are shown for preview. Card checkout is simulated and nothing is charged. See our <a href="#refund" data-goto="refund">Refund Policy</a>.</p>
+        <p class="muted" style="margin-top:10px;">Prices are shown for preview. Card checkout is simulated and nothing is charged. See our <a href="/refund" data-goto="refund">Refund Policy</a>.</p>
       </div>
       </div>
     </div>
@@ -1800,7 +1800,7 @@
     <p>Report any profile that looks fake, or any member who asks for money or makes you uncomfortable, using the Report button — we investigate reports and remove profiles that break our rules. Please also read our Safety Tips.</p>
 
     <h2>How do refunds work?</h2>
-    <p>Card checkout is simulated and no payment is taken in this preview. Final refund terms will be published when live payments are enabled. See our <a href="#refund" data-goto="refund">Refund Policy</a>.</p>
+    <p>Card checkout is simulated and no payment is taken in this preview. Final refund terms will be published when live payments are enabled. See our <a href="/refund" data-goto="refund">Refund Policy</a>.</p>
 
     <h2>How do I delete my account?</h2>
     <p>You can delete your account at any time from your profile settings, or email us at <a href="mailto:support@globalmatch.com">support@globalmatch.com</a> and we will delete it for you.</p>
@@ -1808,7 +1808,7 @@
     <h2>Is GlobalMatch only for adults?</h2>
     <p>Yes. GlobalMatch is strictly for adults.</p>
 
-    <p>Still have a question? See our <a href="#contact" data-goto="contact">Contact</a> page.</p>
+    <p>Still have a question? See our <a href="/contact" data-goto="contact">Contact</a> page.</p>
   </section>
 
   <!-- PRICING (logged out only) -->
@@ -2311,13 +2311,13 @@
         <div class="footer-inner">
           <div class="footer-logo" aria-hidden="true">Global<span>Match</span></div>
         <nav class="footer-links" aria-label="Footer">
-            <a href="#about" data-goto="about">About</a>
-            <a href="#contact" data-goto="contact">Contact</a>
-            <a href="#privacy" data-goto="privacy">Privacy Policy</a>
-            <a href="#terms" data-goto="terms">Terms</a>
-            <a href="#refund" data-goto="refund">Refund Policy</a>
-            <a href="#safety" data-goto="safety">Safety Tips</a>
-            <a href="#faq" data-goto="faq">FAQ</a>
+            <a href="/about" data-goto="about">About</a>
+            <a href="/contact" data-goto="contact">Contact</a>
+            <a href="/privacy" data-goto="privacy">Privacy Policy</a>
+            <a href="/terms" data-goto="terms">Terms</a>
+            <a href="/refund" data-goto="refund">Refund Policy</a>
+            <a href="/safety" data-goto="safety">Safety Tips</a>
+            <a href="/faq" data-goto="faq">FAQ</a>
           </nav>
             <div class="newsletter">
             <p class="newsletter-label">Newsletter subscription</p>
@@ -2518,7 +2518,7 @@
     if (home) {
       var homePage = guest ? "landing" : roleHome(role);
       home.setAttribute("data-goto", homePage);
-      home.setAttribute("href", "#" + homePage);
+      home.setAttribute("href", pagePath(homePage));
       home.innerHTML = icoSvg("home") + "<span>" + (guest ? "Home" : (role === "admin" ? "Admin" : "Dashboard")) + "</span>";
     }
     if (homeSep) homeSep.hidden = guest ? page === "landing" : isHome;
@@ -2893,6 +2893,43 @@
     }
   }
   var STATIC_PAGES = ["about","contact","privacy","terms","refund","safety","faq"];
+  var ALL_PAGES = ["landing","pricing","register","login","forgot","reset","dashboard","discover","liked","matchcards","matches","notifications","package","profile","settings","admin","admin_payments","admin_users","admin_disputes","admin_pricing","about","contact","privacy","terms","refund","safety","faq"];
+  var SEO_META = {
+    landing: ["GlobalMatch — Match Anywhere", "GlobalMatch is a worldwide matchmaking app. Create a profile, discover people, and match anywhere in the world."],
+    about: ["About GlobalMatch — Worldwide Matchmaking", "Learn about GlobalMatch, a global matchmaking community where singles create a profile, discover compatible people, and connect anywhere in the world."],
+    contact: ["Contact GlobalMatch", "Get in touch with the GlobalMatch team for support, questions, and partnership enquiries."],
+    privacy: ["Privacy Policy — GlobalMatch", "Read how GlobalMatch collects, uses, and protects your personal information."],
+    terms: ["Terms of Service — GlobalMatch", "Read the terms and conditions for using GlobalMatch."],
+    refund: ["Refund Policy — GlobalMatch", "Learn about GlobalMatch's refund policy for package purchases."],
+    safety: ["Safety Tips — GlobalMatch", "Stay safe while meeting people online with these GlobalMatch safety tips."],
+    faq: ["Frequently Asked Questions — GlobalMatch", "Answers to common questions about GlobalMatch profiles, matches, packages, and safety."]
+  };
+  var PUBLIC_PAGES = ["landing"].concat(STATIC_PAGES);
+  function pagePath(p){ return p === "landing" ? "/" : "/" + p; }
+  function pathToPage(path){
+    var s = String(path || "").replace(/^\/+|\/+$/g, "").toLowerCase();
+    if (!s) return "landing";
+    return ALL_PAGES.indexOf(s) >= 0 ? s : null;
+  }
+  function syncPageMeta(p){
+    var isPublic = PUBLIC_PAGES.indexOf(p) >= 0;
+    var info = SEO_META[p] || SEO_META.landing;
+    var canon = pagePath(p);
+    var canonUrl = "https://seekbride.com" + canon;
+    document.title = info[0];
+    var canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.href = canonUrl;
+    var descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.content = info[1];
+    var robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) robotsEl.content = isPublic ? "index, follow" : "noindex, nofollow";
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = info[0];
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.content = info[1];
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = canonUrl;
+  }
   var PRICING_PAGE_ENABLED = false; // Separate pricing page DISABLED (owner request): Pricing links scroll to the homepage pricing section instead. Set true to re-enable #page-pricing.
   var GUEST_ONLY_PAGES = ["forgot","reset"];
   var SESSION_RESTORING = false;
@@ -2928,7 +2965,7 @@
     if (seen) return;
     setTimeout(function(){ if (currentPage === "dashboard") openFindPeople(); }, 700);
   }
-  function showPage(page){
+  function showPage(page, noPush){
     if (page === "pricing" && !PRICING_PAGE_ENABLED) {
       showPage("landing");
       setTimeout(function(){
@@ -2949,6 +2986,13 @@
     }
     closeNotifDropdown();
     currentPage = page;
+    syncPageMeta(page);
+    if (!noPush) {
+      var targetPath = pagePath(page);
+      if (location.pathname !== targetPath || location.hash) {
+        history.pushState({ page: page }, "", targetPath + location.search);
+      }
+    }
     renderCrumbs(page);
     updateDashBar();
     ["landing","pricing","register","login","forgot","reset","dashboard","discover","liked","matchcards","matches","notifications","package","profile","settings","admin","admin_payments","admin_users","admin_disputes","admin_pricing","about","contact","privacy","terms","refund","safety","faq"].forEach(function(p){
@@ -3204,7 +3248,7 @@
     // Paint the logged-in shell immediately; protected data can load afterwards.
     renderNav();
     return refreshAllData().then(function(){
-      showPage(roleHome(role));
+      showPage(STATIC_PAGES.indexOf(currentPage) >= 0 ? currentPage : roleHome(role), true);
       renderNav();
     });
   }
@@ -3232,7 +3276,7 @@
     var cm = $("chatMain"); if (cm) cm.hidden = true;
     var cp = $("chatPlaceholder"); if (cp) cp.hidden = false;
     fillProfileForm();
-    showPage(restoring ? roleHome(role) : "landing");
+    showPage(restoring ? roleHome(role) : "landing", true);
     renderNav();
   }
   function logoutNow(){
@@ -5628,7 +5672,10 @@
       window.__gmNavDelegated = true;
       document.addEventListener("click", function(ev){
         var el = ev.target && ev.target.closest ? ev.target.closest("[data-goto]") : null;
-        if (el) showPage(el.getAttribute("data-goto"));
+        if (el) {
+          if (el.tagName === "A") ev.preventDefault();
+          showPage(el.getAttribute("data-goto"));
+        }
       });
     }
     setGender("female");
@@ -5650,12 +5697,31 @@
         if (currentPage === "matches" && openChatName) loadThread(openChatName);
       }
     }, 20000);
-    var startHash = (location.hash || "").replace(/^#\/?/, "");
-    if (STATIC_PAGES.indexOf(startHash) >= 0) showPage(startHash);
+    // Local static servers (python -m http.server) serve 404.html for clean
+    // deep links; restore the requested path before resolving the page.
+    try {
+      var savedPath = sessionStorage.getItem("gm_redirect_path");
+      if (savedPath) {
+        sessionStorage.removeItem("gm_redirect_path");
+        history.replaceState({}, "", savedPath);
+      }
+    } catch(e) {}
+    var startPage = pathToPage(location.pathname) || "landing";
+    var startHash = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
+    if (STATIC_PAGES.indexOf(startHash) >= 0) startPage = startHash;
+    if (location.hash || location.pathname !== pagePath(startPage)) {
+      history.replaceState({ page: startPage }, "", pagePath(startPage) + location.search);
+    }
+    showPage(startPage, true);
+    window.addEventListener("popstate", function(){
+      var p = pathToPage(location.pathname);
+      showPage(p || (STATIC_PAGES.indexOf(currentPage) >= 0 ? "landing" : roleHome(role)), true);
+    });
     window.addEventListener("hashchange", function(){
-      var h = (location.hash || "").replace(/^#\/?/, "");
-      if (STATIC_PAGES.indexOf(h) >= 0) showPage(h);
-      else if (STATIC_PAGES.indexOf(currentPage) >= 0) showPage(roleHome(role));
+      var h = (location.hash || "").replace(/^#\/?/, "").toLowerCase();
+      var clean = STATIC_PAGES.indexOf(h) >= 0 ? h : (pathToPage(location.pathname) || "landing");
+      history.replaceState({ page: clean }, "", pagePath(clean) + location.search);
+      showPage(clean, true);
     });
     heroAuto();
     initReveals();

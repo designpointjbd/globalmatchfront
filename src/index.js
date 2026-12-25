@@ -13,6 +13,50 @@ const CANONICAL_ORIGIN = "https://" + CANONICAL_HOST;
 const DEFAULT_IMAGE = "/images/hero-1.webp"; // used when a landing has no featuredImage
 const LANDINGS_API = "https://api.seekbride.com/api/landings/";
 
+// Public, indexable clean URLs (SPA pages served by index.html).
+const PUBLIC_PAGES = {
+  "/": {
+    title: "GlobalMatch — Match Anywhere",
+    description: "GlobalMatch is a worldwide matchmaking app. Create a profile, discover people, and match anywhere in the world.",
+  },
+  "/about": {
+    title: "About GlobalMatch — Worldwide Matchmaking",
+    description: "Learn about GlobalMatch, a global matchmaking community where singles create a profile, discover compatible people, and connect anywhere in the world.",
+  },
+  "/contact": {
+    title: "Contact GlobalMatch",
+    description: "Get in touch with the GlobalMatch team for support, questions, and partnership enquiries.",
+  },
+  "/privacy": {
+    title: "Privacy Policy — GlobalMatch",
+    description: "Read how GlobalMatch collects, uses, and protects your personal information.",
+  },
+  "/terms": {
+    title: "Terms of Service — GlobalMatch",
+    description: "Read the terms and conditions for using GlobalMatch.",
+  },
+  "/refund": {
+    title: "Refund Policy — GlobalMatch",
+    description: "Learn about GlobalMatch's refund policy for package purchases.",
+  },
+  "/safety": {
+    title: "Safety Tips — GlobalMatch",
+    description: "Stay safe while meeting people online with these GlobalMatch safety tips.",
+  },
+  "/faq": {
+    title: "Frequently Asked Questions — GlobalMatch",
+    description: "Answers to common questions about GlobalMatch profiles, matches, packages, and safety.",
+  },
+};
+
+// Private app routes: reachable by direct URL, but not indexable.
+const APP_PAGES = new Set([
+  "/pricing", "/register", "/login", "/forgot", "/reset", "/dashboard",
+  "/discover", "/liked", "/matchcards", "/matches", "/notifications",
+  "/package", "/profile", "/settings", "/admin", "/admin_payments",
+  "/admin_users", "/admin_disputes", "/admin_pricing",
+]);
+
 let _landingsCache = { at: 0, data: null };
 
 function esc(v) {
@@ -220,7 +264,9 @@ function renderNotFound(origin) {
 
 function renderSitemap(list, origin) {
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [{ loc: origin + "/", lastmod: today }];
+  const urls = Object.keys(PUBLIC_PAGES).map(function (p) {
+    return { loc: origin + p, lastmod: today };
+  });
   publicLandings(list)
     .filter(function (p) { return !p.noindex; })
     .forEach(function (p) { urls.push({ loc: origin + "/lp/" + p.slug, lastmod: p.updated || today }); });
@@ -237,10 +283,28 @@ function renderRobots(origin) {
     "User-agent: *",
     "Allow: /",
     "Disallow: /api/",
+    ...Array.from(APP_PAGES).map(function (p) { return "Disallow: " + p; }),
     "",
     "Sitemap: " + origin + "/sitemap.xml",
     "",
   ].join("\n");
+}
+
+function applyAppSeo(html, path) {
+  const isPublic = Object.prototype.hasOwnProperty.call(PUBLIC_PAGES, path);
+  const info = PUBLIC_PAGES[path] || PUBLIC_PAGES["/"];
+  const canonical = CANONICAL_ORIGIN + (path === "/" ? "/" : path);
+  const robots = isPublic ? "index, follow" : "noindex, nofollow";
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, "<title>" + esc(info.title) + "</title>")
+    .replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + esc(info.description) + '">')
+    .replace(/<link rel="canonical" href="[^"]*">/i, '<link rel="canonical" href="' + esc(canonical) + '">')
+    .replace(/<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="' + robots + '">')
+    .replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + esc(info.title) + '">')
+    .replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + esc(info.description) + '">')
+    .replace(/<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + esc(canonical) + '">')
+    .replace(/<meta name="twitter:title" content="[^"]*">/i, '<meta name="twitter:title" content="' + esc(info.title) + '">')
+    .replace(/<meta name="twitter:description" content="[^"]*">/i, '<meta name="twitter:description" content="' + esc(info.description) + '">');
 }
 
 export default {
@@ -287,8 +351,23 @@ export default {
       // fall through to static assets below
     }
 
-    // Static app (unchanged behaviour): serve public/ with basic security headers.
-    const response = await env.ASSETS.fetch(request);
+    // Clean SPA routes: serve index.html with route-specific SEO metadata.
+    const isPublicPage = Object.prototype.hasOwnProperty.call(PUBLIC_PAGES, cleanPath);
+    const isAppPage = APP_PAGES.has(cleanPath);
+    if (isPublicPage || isAppPage) {
+      const appRes = await env.ASSETS.fetch(new Request(CANONICAL_ORIGIN + "/index.html"));
+      const headers = new Headers(appRes.headers);
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      headers.set("Content-Type", "text/html; charset=utf-8");
+      headers.set("Cache-Control", "no-cache, must-revalidate");
+      if (!isPublicPage) headers.set("X-Robots-Tag", "noindex, nofollow");
+      return new Response(applyAppSeo(await appRes.text(), cleanPath), { status: 200, headers });
+    }
+
+    // Static assets: serve public/ with basic security headers.
+    const response = await env.ASSETS.fetch(new Request(CANONICAL_ORIGIN + url.pathname));
+    if (response.status === 404) return htmlResponse(renderNotFound(origin), 404);
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -299,7 +378,7 @@ export default {
     // Always revalidate the HTML page so a new deploy (e.g. an updated
     // public/index.html) is picked up immediately instead of being
     // served from the browser's cache.
-    if (url.pathname === "/" || url.pathname.endsWith(".html")) {
+    if (url.pathname.endsWith(".html")) {
       headers.set("Cache-Control", "no-cache, must-revalidate");
     }
     return new Response(response.body, {
