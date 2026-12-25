@@ -8,8 +8,10 @@
 // changes or frontend deploy needed to add/edit them.
 
 const SITE_NAME = "GlobalMatch";
+const CANONICAL_HOST = "seekbride.com";
+const CANONICAL_ORIGIN = "https://" + CANONICAL_HOST;
 const DEFAULT_IMAGE = "/images/hero-1.webp"; // used when a landing has no featuredImage
-const LANDINGS_API = "https://globalmatchback.vercel.app/api/landings/";
+const LANDINGS_API = "https://api.seekbride.com/api/landings/";
 
 let _landingsCache = { at: 0, data: null };
 
@@ -244,7 +246,22 @@ function renderRobots(origin) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const origin = url.origin;
+    const origin = CANONICAL_ORIGIN;
+    const host = (request.headers.get("Host") || url.hostname).toLowerCase().split(":")[0];
+
+    // Canonical URL hygiene: one HTTPS host (seekbride.com), no /index.html,
+    // no duplicate slashes or trailing slashes. 301 all variants so search
+    // engines consolidate ranking on the canonical URL.
+    let cleanPath = url.pathname.replace(/\/{2,}/g, "/");
+    if (cleanPath.length > 1 && cleanPath.endsWith("/")) cleanPath = cleanPath.slice(0, -1);
+    if (cleanPath === "/index.html") cleanPath = "/";
+    if (url.protocol !== "https:" || host !== CANONICAL_HOST || cleanPath !== url.pathname) {
+      const target = CANONICAL_ORIGIN + (cleanPath === "/" ? "/" : cleanPath) + url.search;
+      return new Response(null, {
+        status: 301,
+        headers: { Location: target, "Cache-Control": "no-store" },
+      });
+    }
 
     // SEO landing pages + sitemap + robots (landing-pages API, JSON fallback)
     try {
@@ -275,6 +292,10 @@ export default {
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    const ct = headers.get("Content-Type") || "";
+    if (ct.startsWith("text/html") && !/charset=/i.test(ct)) {
+      headers.set("Content-Type", "text/html; charset=utf-8");
+    }
     // Always revalidate the HTML page so a new deploy (e.g. an updated
     // public/index.html) is picked up immediately instead of being
     // served from the browser's cache.

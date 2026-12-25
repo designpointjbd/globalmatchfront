@@ -1,15 +1,15 @@
 # SEO Landing Pages — managed in Django admin
 
 Landing pages are edited in **Django admin** (model `LandingPage`):
-**https://globalmatchback.vercel.app/admin/ → Landing pages**.
+**https://api.seekbride.com/admin/ → Landing pages**.
 
 How it works:
 
 1. You add/edit pages in Django admin and set **Status = Published**.
-2. The backend serves them at `GET https://globalmatchback.vercel.app/api/landings/`
+2. The backend serves them at `GET https://api.seekbride.com/api/landings/`
    (published pages only, as one JSON list).
 3. The Cloudflare Worker (`frontend/src/index.js`) reads that API and renders
-   each page at `https://YOUR-DOMAIN/lp/<slug>`, plus `/sitemap.xml` and
+   each page at `https://seekbride.com/lp/<slug>`, plus `/sitemap.xml` and
    `/robots.txt` from the same list — automatically, no hand-editing.
 
 **No code change and no frontend deploy are needed to add or edit a page.**
@@ -52,7 +52,7 @@ the form rejects wrong shapes with a clear error.
 | Admin field | Meaning |
 |---|---|
 | `name` | Admin-only label, e.g. `Dating in Italy`. Not shown on the page. |
-| `slug` | URL name: `https://YOUR-DOMAIN/lp/<slug>`. Lowercase letters/numbers/hyphens. Leave blank to auto-generate from the name/heading. |
+| `slug` | URL name: `https://seekbride.com/lp/<slug>`. Lowercase letters/numbers/hyphens. Leave blank to auto-generate from the name/heading. |
 | `status` | `Published` = live. `Draft` = offline (404, out of sitemap). |
 | `meta_title` | Browser tab title + Google result title. Aim 50–60 characters. |
 | `meta_description` | Google result snippet. Aim 140–160 characters. |
