@@ -426,7 +426,7 @@
   .photo-slot { flex:1; aspect-ratio:3/4; max-width:110px; min-width:76px; border:2px dashed var(--line); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--muted,#8a7f8c); cursor:pointer; font-size:12.5px; font-weight:500; background:var(--surface); }
   .photo-slot .ps-ico { font-size:22px; }
   /* Full-screen landing sections: one page-down = one complete section, no overflow */
-  html { scroll-snap-type:y proximity; }
+  html { scroll-snap-type:y proximity; overflow-anchor:none; }
   :root { --topbar-h:110px; --chrome-h:150px; }
   #page-landing { display:flex; flex-direction:column; }
   .screen { min-height:calc(100vh - var(--chrome-h)); min-height:calc(100svh - var(--chrome-h)); flex:none; scroll-snap-align:start; scroll-margin-top:var(--topbar-h); display:flex; flex-direction:column; justify-content:center; padding:18px 0 22px; }
@@ -2318,6 +2318,7 @@
             <a href="/refund" data-goto="refund">Refund Policy</a>
             <a href="/safety" data-goto="safety">Safety Tips</a>
             <a href="/faq" data-goto="faq">FAQ</a>
+            <a id="blogFooterLinkEl" href="#" hidden>Blog</a>
           </nav>
             <div class="newsletter">
             <p class="newsletter-label">Newsletter subscription</p>
@@ -2381,7 +2382,7 @@
 <script>
 (function(){
   "use strict";
-  window.__gmBuild = "nowpayments-1";
+  window.__gmBuild = "bloglinks-1";
   var PKG_ORDER = ["bronze","silver","gold","platinum"];
   var PACKAGES = {
     bronze:{id:"bronze",name:"Starter",usd:19.99,likes:25,messages:20,tagline:"Meet a few new people",features:["25 likes","20 messages","30 days"]},
@@ -2863,7 +2864,20 @@
       }
     }
     var top = $("topNavEl");
-    if (top) top.innerHTML = "";
+    if (top) {
+      top.innerHTML = "";
+      // Blog (backend-rendered posts): header link for guests; logged-in users get it in the footer only.
+      var blogUrl = (window.GM_API_BASE || "https://api.seekbride.com") + "/blog/";
+      var blogFooterEl = $("blogFooterLinkEl");
+      if (blogFooterEl) { blogFooterEl.href = blogUrl; blogFooterEl.hidden = !loggedIn; }
+      if (!loggedIn) {
+        var blogTopEl = document.createElement("a");
+        blogTopEl.className = "nav-btn";
+        blogTopEl.href = blogUrl;
+        blogTopEl.textContent = "Blog";
+        top.appendChild(blogTopEl);
+      }
+    }
     var panel = $("menuPanelEl");
     if (panel) {
       var MENU_ICONS = {landing:"home",dashboard:"grid",admin:"shield",discover:"compass",liked:"heart",matchcards:"users",matches:"chat",notifications:"bell",package:"pack",profile:"usercheck",settings:"settings",admin_payments:"card",admin_users:"users",admin_disputes:"flag",admin_pricing:"tag"};
@@ -2874,9 +2888,6 @@
       }).join("") + (role !== "anonymous" ? '<button type="button" class="menu-item" id="logoutBtnTop"><span class="menu-ico">' + icoSvg("lock") + '</span>Log out</button>' : "");
       var logoutBtnTop = $("logoutBtnTop");
       if (logoutBtnTop) logoutBtnTop.addEventListener("click", function(){ logoutNow(); });
-    }
-    if (!window.__gmNavDelegated) {
-      window.__gmNavDelegated = true;
     }
     $("topCountryWrapEl").style.display = "inline-flex";
     var chip = $("userChipEl");
@@ -2965,7 +2976,8 @@
     if (seen) return;
     setTimeout(function(){ if (currentPage === "dashboard") openFindPeople(); }, 700);
   }
-  function showPage(page, noPush){
+  function showPage(page, noPush, noScroll){
+    var prevPage = currentPage;
     if (page === "pricing" && !PRICING_PAGE_ENABLED) {
       showPage("landing");
       setTimeout(function(){
@@ -3001,7 +3013,14 @@
     renderNav();
     syncFindPeopleTab();
     requestAnimationFrame(fitChrome);
-    // window.scrollTo({top:0, behavior:"smooth"});  // removed to prevent page jump on chat open
+    // Opening a new page (e.g. a footer link) always starts at the top.
+    // Chat-open transitions pass noScroll=true so the chat tray doesn't jump the page.
+    if (!noScroll && prevPage !== page && !SESSION_RESTORING) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      requestAnimationFrame(function(){ window.scrollTo({ top: 0, left: 0, behavior: "instant" }); });
+    }
     if (page === "forgot") { var fw = $("forgotWrapEl"), fs = $("forgotSentEl"), fe = $("forgotErrorEl"); if (fw) fw.hidden = false; if (fs) fs.hidden = true; if (fe) fe.textContent = ""; }
     if (page === "reset") { var rw = $("resetWrapEl"), rd = $("resetDoneEl"), re = $("resetErrorEl"), rem = $("resetEmailInput"); if (rw) rw.hidden = false; if (rd) rd.hidden = true; if (re) re.textContent = ""; if (rem && demoResetEmail) rem.value = demoResetEmail; }
     if (SESSION_RESTORING) return; // cached role is only for hiding guest UI; wait for token verification before loading data
@@ -3462,7 +3481,7 @@
         var name = b.getAttribute("data-name"), act = b.getAttribute("data-act");
         if (act === "like") doLike(name);
         else if (act === "pass") { var pp = findProfile(name); passedNames[name] = true; if (pp) rpc("pass", { toId: pp.id }).catch(function(){}); renderDiscover(); }
-        else if (act === "message") { showPage("matches"); openChat(name); }
+        else if (act === "message") { showPage("matches", false, true); openChat(name); }
         else if (act === "view") { if (name) openProfileModal(name); }
         else if (act === "block") {
           if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -4340,7 +4359,7 @@
     var mBtn = q('.pm-msg-btn');
     if (mBtn) mBtn.addEventListener('click', function(){
       closeProfileModal();
-      if (currentPage !== "matches") showPage("matches");
+      if (currentPage !== "matches") showPage("matches", false, true);
       openChat(name);
     });
     var lBtn = q('.pm-like-btn');
@@ -5674,7 +5693,13 @@
         var el = ev.target && ev.target.closest ? ev.target.closest("[data-goto]") : null;
         if (el) {
           if (el.tagName === "A") ev.preventDefault();
-          showPage(el.getAttribute("data-goto"));
+          var dest = el.getAttribute("data-goto");
+          showPage(dest);
+          if (dest !== "pricing" && !SESSION_RESTORING) {
+            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+          }
         }
       });
     }
